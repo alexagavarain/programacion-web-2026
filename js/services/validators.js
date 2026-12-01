@@ -30,12 +30,11 @@ export function validateRegister({ name, "last-name": lastName, email, password 
   return errors;
 }
 
-export function validateTask({ title, subjectId, due_date, due_time }) {
+export function validateTask({ title, subjectId, due_date }) {
   const errors = {};
 
   if (isEmpty(title)) errors.title = "Ingresa el título de la tarea"
   if (!subjectId || Number(subjectId <= 0)) errors.subjectId = "Elige una materia";
-  if (isEmpty(due_date)) errors.due_date = "Elige una fecha de entrega";
-  if (isEmpty(due_time)) errors.due_time = "Elige una hora de entrega";
+  if (isEmpty(due_date)) errors.due_date = "Elige una fecha";
   return errors;
 }

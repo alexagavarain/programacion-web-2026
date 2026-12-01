@@ -2,7 +2,7 @@
 // CREATE / UPDATE TASK DIALOG
 // ================================================
 
-import { createTask, updateTask, deleteTask } from "../services/api.js"; // ajusta tus rutas si están en js/
+import { createTask, updateTask, deleteTask } from "../services/api.js";
 import { validateTask } from "../services/validators.js";
 import {
   showError,

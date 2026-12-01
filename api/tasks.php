@@ -23,7 +23,7 @@ function validateTask(array $input): array{
     };
 
     if ($dueDate === ''){
-        response(['error' => 'La fecha de entrega es obligatoria'], 422);
+        response(['error' => 'La fecha es obligatoria'], 422);
     };
 
     return [$title, $description, $subjectId, $dueDate, $dueTime !== '' ? $dueTime : null, $status]; // an empty time is saved as NULL
