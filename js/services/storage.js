@@ -2,6 +2,7 @@
 
 export const STORAGE_KEYS = {
   theme: "unitasks_theme",
+  sidebarCollapsed: "unitasks_sidebar_collapsed"
 };
 
 // SAVE

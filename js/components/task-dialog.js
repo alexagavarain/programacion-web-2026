@@ -1,0 +1,241 @@
+// ================================================
+// CREATE / UPDATE TASK DIALOG
+// ================================================
+
+import { createTask, updateTask, deleteTask } from "../services/api.js"; // ajusta tus rutas si están en js/
+import { validateTask } from "../services/validators.js";
+import {
+  showError,
+  resetError,
+  resetErrors,
+  createSelectSubjectMenu,
+  showTaskSuccess,
+  showDeleteTaskSuccess,
+  showTaskError
+} from "../ui/tasks-ui.js";
+
+const template = document.createElement("template");
+template.innerHTML = `
+  <dialog class="modal">
+    <form class="form-container" method="POST" novalidate>
+      <header class="task-modal__header">
+        <h2 class="task-modal__title">Nueva tarea</h2>
+        <button class="task-modal__close" id="close-modal-btn" type="button" aria-label="Cerrar modal">
+          &times;
+        </button>
+      </header>
+      <div class="task-modal__body">
+        <div class="input-field">
+          <label class="form-label" for="task-title">Título</label>
+          <input class="long-form-input" autofocus required type="text" id="task-title" name="title"
+            placeholder="Título de la tarea">
+          <span class="field-error" data-error-para="title"></span>
+        </div>
+
+        <div class="input-field">
+          <label class="form-label" for="task-description">Descripción</label>
+          <textarea class="long-form-input" required id="task-description" name="description" rows="5" cols="40"
+            placeholder="Escribe una descripción..."></textarea>
+        </div>
+
+        <div class="input-field">
+          <label class="form-label" for="subject-id">Materia</label>
+          <select class="long-form-input" required id="subject-id" name="subjectId"></select>
+          <span class="field-error" data-error-para="subjectId"></span>
+        </div>
+
+        <div class="task-modal__south">
+          <div class="input-field">
+            <label class="form-label" for="task-due-date">Fecha</label>
+            <input class="long-form-input" required type="date" id="task-due-date" name="due_date">
+            <span class="field-error" data-error-para="due_date"></span>
+          </div>
+
+          <div class="input-field">
+            <label class="form-label" for="task-due-time">Hora</label>
+            <input class="long-form-input" required type="time" id="task-due-time" name="due_time">
+            <span class="field-error" data-error-para="due_time"></span>
+          </div>
+        </div>
+
+        <div class="task-modal__actions">
+          <button id="delete-modal-btn" class="task-modal__delete-btn" type="button" hidden>
+            Eliminar
+          </button>
+          <div class="task-modal__right-actions">
+            <button id="cancel-modal-btn" type="button">Cancelar</button>
+            <button id="save-modal-btn" type="submit">Guardar</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </dialog>
+`;
+
+class TaskDialog extends HTMLElement {
+  connectedCallback() {
+    if (this.hasChildNodes()) return;
+
+    this.appendChild(template.content.cloneNode(true));
+
+    this.dialog = this.querySelector("dialog");
+    this.form = this.querySelector("form");
+    this.dialogTitle = this.querySelector(".task-modal__title");
+    this.subjectSelect = this.querySelector("#subject-id");
+    this.cancelBtn = this.querySelector("#cancel-modal-btn");
+    this.saveBtn = this.querySelector("#save-modal-btn");
+    this.deleteBtn = this.querySelector("#delete-modal-btn");
+
+    this.editingTaskId = null;
+
+    // LISTENERS ===========================
+
+    // CERRAR
+    this.closeBtn = this.querySelector("#close-modal-btn");
+    this.closeBtn.addEventListener("click", () => this.close());
+
+    // CANCELAR
+    this.cancelBtn.addEventListener("click", () => this.close());
+
+    // ELIMINAR
+    this.deleteBtn.addEventListener("click", () => this.handleDelete());
+
+    // LIMPIAR CAMPOS DE ERROR
+    this.form.addEventListener("input", (e) => {
+      if (e.target.name) {
+        resetError(this.form, e.target.name);
+      }
+    });
+
+    // SUBMIT
+    this.form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      this.handleSubmit();
+    });
+  }
+
+  // METHODS ====================================
+
+  // CARGAR SELECT SUBJECT MENU
+  setSubjects(subjects) {
+    createSelectSubjectMenu(subjects);
+  }
+
+  // ABRIR MODAL NUEVA TAREA
+  openCreate() {
+    this.editingTaskId = null;
+    this.dialogTitle.textContent = "Nueva tarea";
+    this.form.reset();
+    this.deleteBtn.hidden = true;
+    resetErrors(this.form);
+    this.dialog.showModal();
+  }
+
+  // ABRIR MODAL EDITAR TAREA
+  openEdit(task) {
+    this.editingTaskId = task.id;
+    this.dialogTitle.textContent = "Editar tarea";
+    resetErrors(this.form);
+    this.deleteBtn.hidden = false;
+    this.form.title.value = task.title;
+    this.form.description.value = task.description || "";
+    this.form.subjectId.value = task.subjectId;
+    this.subjectSelect.value = task.subjectId;
+    this.form.due_date.value = task.dueDate || "";
+    this.form.due_time.value = task.dueTime || "";
+
+    this.dialog.showModal();
+  }
+
+  //CERRAR DIALOG
+  close() {
+    this.form.reset();
+    resetErrors(this.form);
+    this.dialog.close();
+  }
+
+  async handleSubmit() {
+    resetErrors(this.form);
+
+    //obtener datos
+    const formData = Object.fromEntries(new FormData(this.form));
+    formData.subjectId = this.subjectSelect.value;
+
+    //mostrar errores y devolver
+    const errors = validateTask(formData);
+    if (Object.keys(errors).length > 0) {
+      Object.entries(errors).forEach(([fieldName, message]) => {
+        showError(this.form, fieldName, message);
+      });
+      return;
+    }
+
+    //construir tarea
+    const payload = {
+      title: formData.title,
+      description: formData.description || "",
+      subjectId: Number(this.subjectSelect.value),
+      dueDate: formData.due_date || "",
+      dueTime: formData.due_time || "",
+    };
+
+    try {
+      this.saveBtn.disabled = true;
+      this.saveBtn.textContent = "Guardando...";
+
+      const isEditing = this.editingTaskId !== null;
+      const savedTask = isEditing
+        ? await updateTask(this.editingTaskId, payload)
+        : await createTask(payload);
+
+      this.close();
+
+
+      this.dispatchEvent(
+        new CustomEvent("task:saved", {
+          bubbles: true,
+          detail: { task: savedTask, isEditing },
+        })
+      );
+
+      showTaskSuccess();
+    } catch (error) {
+      console.error(error);
+      showTaskError();
+    } finally {
+      this.saveBtn.disabled = false;
+      this.saveBtn.textContent = "Guardar";
+    }
+  }
+
+  async handleDelete() {
+    if (!this.editingTaskId) return;
+
+    try {
+      this.deleteBtn.disabled = true;
+      this.deleteBtn.textContent = "Eliminando...";
+
+      const deletedId = this.editingTaskId;
+      await deleteTask(deletedId);
+
+      this.close();
+
+      this.dispatchEvent(
+        new CustomEvent("task:deleted", {
+          bubbles: true,
+          detail: { id: deletedId },
+        })
+      );
+
+      showDeleteTaskSuccess();
+    } catch (error) {
+      console.error(error);
+      showTaskError();
+    } finally {
+      this.deleteBtn.disabled = false;
+      this.deleteBtn.textContent = "Eliminar";
+    }
+  }
+}
+
+customElements.define("task-dialog", TaskDialog);
