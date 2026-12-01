@@ -1,0 +1,173 @@
+import "../components/sidebar.js";
+import "../components/task-dialog.js";
+import { getTasks, getSubjects } from "../services/api.js";
+import {
+  updateTasksCount,
+  createTaskCards,
+  createSubjectMenu,
+  emptyTasksContainers,
+  changeCheckStatus,
+  createTasksLayout,
+  createLoadMessage,
+  createEmptyTasksMessage
+} from "../ui/tasks-ui.js";
+
+const subjectsMenu = document.querySelector(".subjects-menu");
+const tasksPageContainer = document.querySelector(".tasks__content");
+const newTaskBtn = document.getElementById("new-task-button");
+const taskDialog = document.querySelector("task-dialog");
+
+// SUBJECT MENU
+subjectsMenu.addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+
+  const subjectId = btn.dataset.id;
+
+  if (subjectId === "all") {
+    if (!userTasks.length) {
+      updateTasksCount(0, 0);
+      return createEmptyTasksMessage();
+    }
+
+    createTasksLayout();
+    resetTasks(userTasks);
+  } else {
+    filterTasksBySubject(subjectId);
+  }
+});
+
+// OPEN NEW TASK DIALOG
+newTaskBtn.addEventListener("click", () => {
+  taskDialog.setSubjects(userSubjects);
+  taskDialog.openCreate();
+});
+
+
+tasksPageContainer.addEventListener("click", (e) => {
+  const taskCard = e.target.closest(".task-card");
+  if (!taskCard) return;
+
+  //BUSCAR ID DE TAREA
+  const taskId = taskCard.dataset.id;
+  const task = userTasks.find((t) => String(t.id) === String(taskId));
+  if (!task) return;
+
+  //LISTENER DEL CHECKBOX
+  const checkbox = e.target.closest(".task-card__check");
+  if (checkbox) {
+    e.stopPropagation();
+    changeCheckStatus(checkbox.dataset.status, checkbox);
+    return;
+  }
+
+  //LISTENER DE EDIT BTN
+  const editTaskBtn = e.target.closest(".task-card__edit-btn");
+  if (editTaskBtn) {
+    e.stopPropagation();
+    taskDialog.setSubjects(userSubjects);
+    taskDialog.openEdit(task);
+    return;
+  }
+});
+
+document.addEventListener("task:saved", (e) => {
+  const { task, isEditing } = e.detail;
+
+  const enrichedTask = {
+    ...task,
+    status: task.status || "PENDIENTE",
+    subject: userSubjects.find((s) => String(s.id) === String(task.subjectId)),
+  };
+
+  if (isEditing) {
+    const index = userTasks.findIndex((t) => String(t.id) === String(task.id));
+    if (index !== -1) userTasks[index] = enrichedTask;
+  } else {
+    userTasks.push(enrichedTask);
+  }
+
+  createTasksLayout();
+  resetTasks(userTasks);
+});
+
+document.addEventListener("task:deleted", (e) => {
+  const deletedId = e.detail.id;
+  userTasks = userTasks.filter((t) => String(t.id) !== String(deletedId));
+  createTasksLayout();
+  resetTasks(userTasks);
+});
+
+let userTasks = [];
+let userSubjects = [];
+let pendingCount = 0;
+let completedCount = 0;
+
+async function init() {
+  const loader = createLoadMessage("Cargando tus tareas...");
+  tasksPageContainer.append(loader);
+
+  try {
+    const [subjects, rawTasks] = await Promise.all([
+      getSubjects(),
+      getTasks()
+    ]);
+
+    userSubjects = subjects;
+    userTasks = rawTasks.map(task => ({
+      ...task,
+      subject: userSubjects.find(s => String(s.id) === String(task.subjectId))
+    }));
+
+    loader.remove();
+
+    if (!subjects.length) {
+      createEmptyTasksMessage();
+      return;
+    }
+
+    createSubjectMenu(userSubjects);
+
+    if (!userTasks.length || !userSubjects.length) {
+      updateTasksCount(0, 0);
+      createEmptyTasksMessage();
+      return;
+    }
+
+    createTasksLayout();
+    resetTasks(userTasks);
+  } catch (error) {
+    console.error(error);
+    loader.textContent = "No pudimos cargar tu información. Intenta de nuevo.";
+  }
+}
+
+function resetTasks(tasks) {
+  emptyTasksContainers();
+  createTaskCards(tasks);
+  countTasks(tasks);
+  updateTasksCount(pendingCount, completedCount);
+}
+
+function countTasks(tasks) {
+  pendingCount = 0;
+  completedCount = 0;
+  tasks?.forEach(t => t.status === "PENDIENTE" ? pendingCount++ : completedCount++);
+}
+
+// FILTRAR TAREAS POR MATERIA
+function filterTasksBySubject(subjectId) {
+  const subjectTasks = userTasks.filter(t =>
+    String(t.subject?.id) === String(subjectId)
+  );
+
+  if (!subjectTasks.length) {
+    updateTasksCount(0, 0);
+    return createEmptyTasksMessage();
+  }
+
+  createTasksLayout();
+  resetTasks(subjectTasks);
+}
+
+await init();

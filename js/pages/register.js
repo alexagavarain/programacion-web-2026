@@ -1,7 +1,7 @@
 // IMPORTS
-import { validateRegister } from "./validators.js";
-import { resetErrors, resetError, showError, applyTheme, showRegisterAlert } from "./ui.js";
-import { save, read, STORAGE_KEYS } from "./storage.js";
+import { validateRegister } from "../services/validators.js";
+import { resetErrors, resetError, showError, applyTheme, showRegisterAlert } from "../ui/tasks-ui.js";
+import { save, read, STORAGE_KEYS } from "../services/storage.js";
 
 const themeButton = document.querySelector("#theme-button");
 const registerForm = document.querySelector("#register-form");

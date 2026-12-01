@@ -1,0 +1,183 @@
+import { save, read, STORAGE_KEYS } from "../services/storage.js";
+import { applyTheme } from "../ui/tasks-ui.js";
+
+const isSubpage = window.location.pathname.includes("/pages/");
+const base = isSubpage ? "../" : "";
+const currentPath = window.location.pathname;
+
+const navItems = [
+  {
+    href: `${base}pages/tasks.html`,
+    match: ["/pages/tasks.html"],
+    title: "Tareas",
+    icon: `<rect width="18" height="18" x="3" y="3" rx="3"></rect><path d="m9 12 2 2 4-4"></path>`
+  },
+  {
+    href: `${base}pages/subjects.html`,
+    match: ["/pages/subjects.html"],
+    title: "Materias",
+    icon: `<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"></path>`
+  },
+  {
+    href: `${base}pages/profile.html`,
+    match: ["/pages/profile.html"],
+    title: "Perfil",
+    icon: `<circle cx="12" cy="8" r="4"></circle><path d="M20 21a8 8 0 0 0-16 0"></path>`
+  },
+  {
+    href: `${base}pages/settings.html`,
+    match: ["/pages/settings.html"],
+    title: "Configuración",
+    icon: `<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle>`
+  }
+];
+
+const linksHtml = navItems.map(({ href, match, title, icon }) => {
+  const isActive = match.some((path) => currentPath.endsWith(path));
+  return `
+    <li>
+      <a class="sidebar__navbar-item ${isActive ? "sidebar__navbar-item--active" : ""}"
+         href="${isActive ? "#top" : href}"
+         ${isActive ? 'aria-current="page"' : ""}
+         title="${title}">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          ${icon}
+        </svg>
+        <span class="sidebar__label">${title}</span>
+      </a>
+    </li>`;
+}).join("");
+
+const template = document.createElement("template");
+template.innerHTML = `
+  <div class="sidebar">
+    <header class="sidebar__header">
+      <div class="sidebar__app-logo">
+        <img class="sidebar__app-icon" src="${base}assets/img/unitasks-logo.png" alt="Logo UniTasks" width="30" height="30">
+        <span class="sidebar__app-name">UniTasks</span>
+      </div>
+      <button class="sidebar__menu-icon" id="menu-button" type="button" aria-label="Alternar menú lateral">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect width="18" height="18" x="3" y="3" rx="3"></rect>
+          <path d="M9 3v18"></path>
+        </svg>
+      </button>
+    </header>
+
+    <aside class="sidebar__body">
+      <div class="sidebar__search" id="sidebar-search">
+        <svg class="sidebar__search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input class="sidebar__search-input" id="sidebar-search-input" type="search" placeholder="Buscar tareas..."
+          aria-label="Buscar tareas">
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Navegación principal">
+        <ul class="sidebar__navbar">${linksHtml}</ul>
+      </nav>
+
+      <div class="sidebar__footer">
+        <a class="sidebar__navbar-item sidebar__register-item" href="${base}pages/register.html" title="Registro">
+          <svg class="sidebar__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <line x1="19" x2="19" y1="8" y2="14"></line>
+            <line x1="22" x2="16" y1="11" y2="11"></line>
+          </svg>
+          <span class="sidebar__label">Registro</span>
+        </a>
+
+        <div class="separator-line"></div>
+
+        <button class="theme-switch" id="theme-button" type="button" aria-label="Cambiar tema claro u oscuro">
+          <span class="theme-switch__info">
+            <svg class="theme-switch__icon theme-switch__icon--sun" viewBox="0 0 24 24" width="18" height="18"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path><path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path><path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <svg class="theme-switch__icon theme-switch__icon--moon" viewBox="0 0 24 24" width="18" height="18"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <span class="sidebar__label theme-switch__label">Modo oscuro</span>
+          </span>
+          <span class="theme-switch__track" aria-hidden="true">
+            <span class="theme-switch__thumb"></span>
+          </span>
+        </button>
+      </div>
+    </aside>
+  </div>
+`;
+
+class Sidebar extends HTMLElement {
+  connectedCallback() {
+    if (this.hasChildNodes()) return;
+
+    this.appendChild(template.content.cloneNode(true));
+
+    const menuButton = document.querySelector("#menu-button");
+    const sidebarBody = document.querySelector(".sidebar__body");
+    const themeButton = document.querySelector("#theme-button");
+    const searchContainer = this.querySelector("#sidebar-search");
+    const searchInput = this.querySelector("#sidebar-search-input");
+    const isDesktop = () => window.innerWidth >= 768;
+
+    // AVOID RELOAD ANIMATION
+    const animateLayout = () => {
+      document.body.classList.add("is-animating");
+      setTimeout(() => document.body.classList.remove("is-animating"), 260);
+    };
+
+    // SIDEBAR STATUS
+    const savedCollapsed = Boolean(read(STORAGE_KEYS.sidebarCollapsed, false));
+    if (isDesktop() && savedCollapsed) {
+      sidebarBody.classList.add("sidebar__body--open");
+    }
+
+    // HAMBURGER MENU
+    menuButton.addEventListener("click", () => {
+      animateLayout();
+      const isNowCollapsed = sidebarBody.classList.toggle("sidebar__body--open");
+      if (isDesktop()) {
+        save(STORAGE_KEYS.sidebarCollapsed, isNowCollapsed);
+      }
+    });
+
+    // OPEN SIDEBAR AT SEARCH
+    searchContainer?.addEventListener("click", () => {
+      if (isDesktop() && sidebarBody.classList.contains("sidebar__body--open")) {
+        animateLayout();
+        sidebarBody.classList.remove("sidebar__body--open");
+        save(STORAGE_KEYS.sidebarCollapsed, false);
+        searchInput?.focus();
+      }
+    });
+
+    // LIGHT/DARK MODE
+    let theme = read(STORAGE_KEYS.theme, "light"); // the first visit uses light
+    if (theme !== "light" && theme !== "dark") theme = "light"; // ignores an unexpected saved value
+    applyTheme(theme);
+
+    themeButton.addEventListener("click", () => {
+      theme = theme === "light" ? "dark" : "light";
+      applyTheme(theme);
+      save(STORAGE_KEYS.theme, theme);
+    });
+
+  }
+}
+
+customElements.define("sidebar-component", Sidebar);
