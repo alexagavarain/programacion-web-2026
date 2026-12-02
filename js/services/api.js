@@ -10,6 +10,50 @@ export async function getSubjects() {
   return await res.json();
 }
 
+// A student saves personal subjects; the admin saves subjects with their groups
+async function saveSubject(url, method, subjectData) {
+  const response = await fetch(url, {
+    method,
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(subjectData)
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Error al guardar la materia");
+  }
+
+  return data;
+}
+
+export const createSubject = (subjectData) => saveSubject(SUBJECTS_URL, "POST", subjectData);
+export const updateSubject = (id, subjectData) => saveSubject(`${SUBJECTS_URL}?id=${id}`, "PUT", subjectData);
+
+export async function deleteSubject(id) {
+  const response = await fetch(`${SUBJECTS_URL}?id=${id}`, {
+    method: "DELETE",
+  });
+
+  if (response.status === 204) {
+    return true;
+  }
+
+  const data = await response.json();
+  throw new Error(data.error || "Error al eliminar la materia");
+}
+
+// GROUPS (admin assigns subjects to them) ---------------------------------------------
+const GROUPS_URL = new URL("../../api/groups.php", import.meta.url).href;
+
+export async function getGroups() {
+  const res = await fetch(GROUPS_URL);
+  if (!res.ok) throw new Error(res.status);
+  return await res.json();
+}
+
 // TASKS -----------------------------------------------------------------------------
 
 export async function getTasks() {
@@ -123,7 +167,22 @@ export async function getCareers() {
 }
 
 // USUARIOS ----------------------------------------------------------------------------
+const PROFILE_URL = new URL("../../api/profile.php", import.meta.url).href;
 
 export async function updateProfile(data) {
-  return data;
+  const response = await fetch(PROFILE_URL, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(data)
+  });
+
+  const body = await response.json();
+
+  if (!response.ok) {
+    throw new Error(body.error || "Error al guardar tu perfil");
+  }
+
+  return body;
 }

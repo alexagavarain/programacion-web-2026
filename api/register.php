@@ -98,5 +98,5 @@ try {
     if ($e->getCode() === '23000') {
         response(['error' => 'Ese correo ya está registrado'], 409);
     }
-    response(['error' => 'SQL Error: ' . $e->getMessage()], 500);
+    response(['error' => 'No pudimos crear tu cuenta. Intenta de nuevo en unos minutos.'], 500);
 }

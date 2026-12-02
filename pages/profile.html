@@ -43,17 +43,18 @@
         <div class="input-field">
           <label class="form-label" for="profile-email">Correo institucional</label>
           <input class="long-form-input" type="email" id="profile-email" name="email" required
-            placeholder="correo@alu.uabcs.mx">
+            placeholder="correo@alu.uabcs.mx" aria-describedby="desc-profile-email">
+          <small id="desc-profile-email" class="field-hint">Usa tu correo @alu.uabcs.mx</small>
           <span class="field-error" data-error-para="email"></span>
         </div>
 
-        <div class="input-field">
+        <div class="input-field" id="profile-career-field">
           <label class="form-label" for="profile-career">Carrera</label>
           <select class="long-form-input" id="profile-career" name="career" required></select>
           <span class="field-error" data-error-para="career"></span>
         </div>
 
-        <div class="input-field">
+        <div class="input-field" id="profile-semester-field">
           <label class="form-label" for="profile-semester">Semestre</label>
           <select class="long-form-input" required id="profile-semester" name="semester">
             <option value="1" selected>1</option>

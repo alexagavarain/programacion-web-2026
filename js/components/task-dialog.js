@@ -127,6 +127,7 @@ class TaskDialog extends HTMLElement {
   // ABRIR MODAL NUEVA TAREA
   openCreate() {
     this.editingTaskId = null;
+    this.editingTaskStatus = "PENDIENTE";
     this.dialogTitle.textContent = "Nueva tarea";
     this.form.reset();
     this.deleteBtn.hidden = true;
@@ -137,6 +138,7 @@ class TaskDialog extends HTMLElement {
   // ABRIR MODAL EDITAR TAREA
   openEdit(task) {
     this.editingTaskId = task.id;
+    this.editingTaskStatus = task.status || "PENDIENTE";
     this.dialogTitle.textContent = "Editar tarea";
     resetErrors(this.form);
     this.deleteBtn.hidden = false;
@@ -180,6 +182,8 @@ class TaskDialog extends HTMLElement {
       subjectId: Number(this.subjectSelect.value),
       dueDate: formData.due_date || "",
       dueTime: formData.due_time || "",
+      // Conservar el estado: sin esto, una tarea completada vuelve a pendiente al editarla
+      status: this.editingTaskStatus,
     };
 
     //spinner

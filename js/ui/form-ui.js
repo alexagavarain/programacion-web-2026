@@ -62,7 +62,8 @@ export function renderLoginForm(container) {
       <div class="input-field">
         <label class="form-label" for="login-email">Correo electrónico</label>
         <input class="long-form-input" required type="email" name="email" id="login-email"
-          placeholder="estudiante@alu.uabcs.mx" autocomplete="email">
+          placeholder="estudiante@alu.uabcs.mx" autocomplete="email" aria-describedby="desc-login-email">
+        <small id="desc-login-email" class="field-hint">Usa tu correo @alu.uabcs.mx</small>
         <span class="field-error" data-error-para="email"></span>
       </div>
 
@@ -100,7 +101,7 @@ export function renderLoginForm(container) {
     </form>
 
     <p class="auth-register-prompt">
-      ¿Aún no tienes cuenta? <a href="#" data-switch-auth="register" class="auth-link">Regístrate gratis</a>
+      ¿Aún no tienes cuenta? <button type="button" data-switch-auth="register" class="auth-link auth-link--button">Regístrate gratis</button>
     </p>
   `;
 }
@@ -130,7 +131,8 @@ export function renderRegisterForm(container) {
       <div class="input-field">
         <label class="form-label" for="inp-email">Correo electrónico</label>
         <input class="long-form-input" required type="email" name="email" id="inp-email"
-          placeholder="estudiante@alu.uabcs.mx" autocomplete="email">
+          placeholder="estudiante@alu.uabcs.mx" autocomplete="email" aria-describedby="desc-inp-email">
+        <small id="desc-inp-email" class="field-hint">Usa tu correo @alu.uabcs.mx</small>
         <span class="field-error" data-error-para="email"></span>
       </div>
 
@@ -138,7 +140,8 @@ export function renderRegisterForm(container) {
         <label class="form-label" for="inp-password">Contraseña</label>
         <div class="password-input-wrapper">
           <input class="long-form-input password-input-wrapper__field" required minlength="8" type="password"
-            name="password" id="inp-password" placeholder="Ingresa tu contraseña" autocomplete="new-password">
+            name="password" id="inp-password" placeholder="Ingresa tu contraseña" autocomplete="new-password"
+            aria-describedby="desc-inp-password">
           <button type="button" data-toggle-password class="password-input-wrapper__toggle"
             aria-label="Mostrar contraseña">
             <svg data-eye-open width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -155,6 +158,7 @@ export function renderRegisterForm(container) {
             </svg>
           </button>
         </div>
+        <small id="desc-inp-password" class="field-hint">Mínimo 8 caracteres</small>
         <span class="field-error" data-error-para="password"></span>
       </div>
 
@@ -182,7 +186,7 @@ export function renderRegisterForm(container) {
     </form>
 
     <p class="auth-register-prompt">
-      ¿Ya tienes cuenta? <a href="#" data-switch-auth="login" class="auth-link">Inicia sesión</a>
+      ¿Ya tienes cuenta? <button type="button" data-switch-auth="login" class="auth-link auth-link--button">Inicia sesión</button>
     </p>
   `;
 }

@@ -53,3 +53,42 @@ export function validateTask({ title, subjectId, due_date }) {
   if (isEmpty(due_date)) errors.due_date = "Elige una fecha";
   return errors;
 }
+
+export function validateProfile({ name, email, career, semester }, isAdmin = false) {
+  const errors = {};
+
+  if (isEmpty(name)) errors.name = "Ingresa tu nombre";
+  else if (!hasMinLength(name, 3)) errors.name = "El nombre debe contener mínimo 3 letras";
+  else if (!isNameValid(name.trim())) errors.name = "Este campo no acepta caracteres numéricos ni especiales";
+
+  if (isEmpty(email)) errors.email = "Ingresa tu correo institucional";
+  else if (!isEmailValid(email.trim())) errors.email = "El correo institucional no es válido";
+
+  // The admin has no group, so career and semester are only for students
+  if (!isAdmin) {
+    if (!career || Number(career) <= 0) errors.career = "Elige una carrera";
+    if (!semester || Number(semester) <= 0) errors.semester = "Elige un semestre";
+  }
+
+  return errors;
+}
+
+// Same limits as api/subjects.php; the admin must pick at least one group
+export function validateSubject({ name, abrev, professor, credits }, { isAdmin = false, groupIds = [] } = {}) {
+  const errors = {};
+
+  if (isEmpty(name)) errors.name = "Ingresa el nombre de la materia";
+  else if (name.trim().length > 50) errors.name = "El nombre no puede tener más de 50 caracteres";
+
+  if (abrev && abrev.trim().length > 10) errors.abrev = "La abreviatura no puede tener más de 10 caracteres";
+
+  if (professor && professor.trim().length > 50) errors.professor = "El nombre no puede tener más de 50 caracteres";
+
+  if (credits !== "" && (!Number.isInteger(Number(credits)) || Number(credits) < 0)) {
+    errors.credits = "Escribe un número entero de 0 en adelante";
+  }
+
+  if (isAdmin && groupIds.length === 0) errors.groupIds = "Elige al menos un grupo";
+
+  return errors;
+}
