@@ -36,7 +36,7 @@ export function createSubjectsGrid(subjects, tasks = []) {
             </div>
 
             <div class="subject-card__footer">
-              <span><strong>${pending}</strong> pendientes</span>
+              <span>${pending} pendientes</span>
               <span class="subject-card__pill">Créditos: ${credits}</span>
             </div>
           </div>

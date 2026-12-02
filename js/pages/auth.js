@@ -14,6 +14,7 @@ import { getSession } from "../services/api.js";
 const openLoginBtn = document.getElementById("open-login-btn");
 const openRegisterBtn = document.getElementById("open-register-btn");
 const formContainer = document.getElementById("form-container");
+const careersSelec = document.getElementById('sel-careers');
 
 let user = null;
 let careers = [];
@@ -38,7 +39,7 @@ function switchToRegister() {
   openLoginBtn.classList.remove("is-active");
   document.title = "UniTasks · Crear cuenta";
   renderRegisterForm(formContainer);
-  createSelectCareerMenu(careers);
+  createSelectCareerMenu(careers, careersSelec);
 }
 
 // PESTAÑAS SUPERIORES

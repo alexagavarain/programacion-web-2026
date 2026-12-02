@@ -18,6 +18,12 @@ export async function getTasks() {
   return await res.json();
 }
 
+export async function searchTask(search) {
+  const res = await fetch(`${TASKS_URL}?search=${search}`);
+  if (!res.ok) throw new Error(res.status);
+  return await res.json();
+}
+
 export async function getTaskById(id) {
   const res = await fetch(`${TASKS_URL}?id=${id}`);
   if (!res.ok) throw new Error(res.status);
@@ -114,4 +120,10 @@ export async function getCareers() {
   const res = await fetch(CAREERS_URL);
   if (!res.ok) throw new Error(res.status);
   return await res.json();
+}
+
+// USUARIOS ----------------------------------------------------------------------------
+
+export async function updateProfile(data) {
+  return data;
 }

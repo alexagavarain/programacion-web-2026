@@ -187,8 +187,7 @@ export function renderRegisterForm(container) {
   `;
 }
 
-export function createSelectCareerMenu(careers) {
-  const select = document.getElementById("sel-career");
+export function createSelectCareerMenu(careers, select) {
   if (!select) return;
 
   select.innerHTML = `<option value="" disabled selected>Selecciona una carrera</option>`;

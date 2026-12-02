@@ -12,7 +12,19 @@ $password = $d['password'] ?? '';
 
 try {
     $stmt = connect()->prepare(
-        'SELECT id, name, last_name, email, password, group_id FROM users WHERE email = :email'
+    'SELECT users.id AS id,
+            users.name AS name,
+            users.last_name AS last_name,
+            users.email AS email,
+            users.password AS password,
+            users.group_id AS group_id,
+            groups.career_id AS career_id,
+            careers.name AS career,
+            groups.semester AS semester
+     FROM users
+     JOIN groups ON groups.id = users.group_id
+     JOIN careers ON groups.career_id = careers.id
+     WHERE users.email = :email'
     );
     $stmt->execute(['email' => $email]);
     $user = $stmt->fetch();

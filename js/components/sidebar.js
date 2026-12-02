@@ -1,6 +1,6 @@
 import { save, read, STORAGE_KEYS } from "../services/storage.js";
 import { applyTheme } from "../ui/global-ui.js";
-import { logout } from "../services/api.js";
+import { logout, searchTask, getSubjects } from "../services/api.js";
 import { confirmAlert } from "../ui/alerts-ui.js";
 
 const isSubpage = window.location.pathname.includes("/pages/");
@@ -69,14 +69,20 @@ template.innerHTML = `
     </header>
 
     <aside class="sidebar__body">
-      <div class="sidebar__search" id="sidebar-search">
-        <svg class="sidebar__search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+      <div class="sidebar-search" id="sidebar-search">
+        <svg class="sidebar-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8"></circle>
           <path d="m21 21-4.3-4.3"></path>
         </svg>
-        <input class="sidebar__search-input" id="sidebar-search-input" type="search" placeholder="Buscar tareas..."
-          aria-label="Buscar tareas">
+        <input
+          type="search"
+          id="sidebar-search-input"
+          class="sidebar-search__input"
+          placeholder="Buscar tarea..."
+          autocomplete="off"
+        />
+        <ul class="sidebar-search__results" hidden></ul>
       </div>
 
       <nav class="sidebar__nav" aria-label="Navegación principal">
@@ -137,6 +143,11 @@ class Sidebar extends HTMLElement {
     const logoutBtn = this.querySelector('#logout-btn');
     const isDesktop = () => window.innerWidth >= 768;
 
+    this.searchInput = searchInput;
+    this.resultsList = this.querySelector(".sidebar-search__results");
+    this.currentMatches = [];
+    let debounceTimer = null;
+
     // AVOID RELOAD ANIMATION
     const animateLayout = () => {
       document.body.classList.add("is-animating");
@@ -153,8 +164,67 @@ class Sidebar extends HTMLElement {
     menuButton.addEventListener("click", () => {
       animateLayout();
       const isNowCollapsed = sidebarBody.classList.toggle("sidebar__body--open");
+      if (isNowCollapsed) {
+        this.hideSearchResults();
+      }
       if (isDesktop()) {
         save(STORAGE_KEYS.sidebarCollapsed, isNowCollapsed);
+      }
+    });
+
+    // SEARCH TASK
+    searchInput.addEventListener("input", () => {
+      //ocultar resultados despues de un tiempo
+      clearTimeout(debounceTimer);
+      const query = searchInput.value.trim();
+
+      if (!query) {
+        this.hideSearchResults();
+        return;
+      }
+
+      debounceTimer = setTimeout(() => this.searchATask(query), 250);
+    });
+
+    searchInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        clearTimeout(debounceTimer);
+        const query = searchInput.value.trim();
+        if (query) {
+          this.searchATask(query);
+        }
+      }
+    });
+
+    //MOSTRAR RESULTADOS
+    this.resultsList.addEventListener("click", async (e) => {
+      const itemBtn = e.target.closest(".sidebar-search__item");
+      if (!itemBtn) return;
+
+      const taskId = itemBtn.dataset.id;
+      const selectedTask = this.currentMatches.find(
+        (t) => String(t.id) === String(taskId)
+      );
+      if (!selectedTask) return;
+
+      this.hideSearchResults();
+      this.searchInput.value = "";
+
+      //abrir dialog editar de la tarea seleccionada
+      const taskDialog = document.querySelector("task-dialog");
+      if (taskDialog) {
+        const subjects = await getSubjects();
+        taskDialog.setSubjects(subjects);
+        taskDialog.openEdit(selectedTask);
+      } else {
+        window.location.href = `${base}pages/tasks.html?edit=${selectedTask.id}`;
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!this.contains(e.target)) {
+        this.hideSearchResults();
       }
     });
 
@@ -182,7 +252,7 @@ class Sidebar extends HTMLElement {
     logoutBtn.addEventListener('click', (e) => {
       e.preventDefault();
       handleLogout();
-    })
+    });
 
     async function handleLogout() {
       const confirmed = await confirmAlert(
@@ -202,7 +272,42 @@ class Sidebar extends HTMLElement {
         window.location.href = `${base}index.html`;
       }
     }
+  }
 
+  async searchATask(search) {
+    try {
+      const matches = await searchTask(search);
+
+      if (!Array.isArray(matches) || !matches.length) {
+        this.currentMatches = [];
+        this.resultsList.innerHTML = `<li class="sidebar-search__empty">No se encontraron tareas</li>`;
+        this.resultsList.hidden = false;
+        return;
+      }
+
+      this.currentMatches = matches;
+      this.resultsList.innerHTML = matches
+        .map(
+          (task) => `
+            <li>
+              <button type="button" class="sidebar-search__item" data-id="${task.id}" title="${task.title}">
+                ${task.title}
+              </button>
+            </li>
+          `
+        )
+        .join("");
+
+      this.resultsList.hidden = false;
+    } catch (error) {
+      console.error(error.message);
+      this.hideSearchResults();
+    }
+  }
+
+  hideSearchResults() {
+    this.resultsList.hidden = true;
+    this.resultsList.innerHTML = "";
   }
 }
 

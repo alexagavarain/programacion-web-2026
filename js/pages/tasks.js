@@ -1,13 +1,13 @@
 import "../components/sidebar.js";
 import "../components/task-dialog.js";
 import { requireAuth } from "../services/auth-guard.js";
-import { getTasks, getSubjects } from "../services/api.js";
+import { getTasks, searchTask, getSubjects, updateTask } from "../services/api.js";
 import {
   updateTasksCount,
   createTaskCards,
   createSubjectMenu,
   emptyTasksContainers,
-  changeCheckStatus,
+  changeTaskStatus,
   createTasksLayout,
   createLoadMessage,
   createEmptyTasksMessage,
@@ -18,7 +18,6 @@ const tasksPageContainer = document.querySelector(".tasks__content");
 const newTaskBtn = document.getElementById("new-task-button");
 const taskDialog = document.querySelector("task-dialog");
 
-// SUBJECT MENU
 subjectsMenu.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
@@ -38,37 +37,47 @@ subjectsMenu.addEventListener("click", (e) => {
   }
 });
 
-// OPEN NEW TASK DIALOG
 newTaskBtn.addEventListener("click", () => {
   taskDialog.setSubjects(userSubjects);
   taskDialog.openCreate();
 });
 
-
-tasksPageContainer.addEventListener("click", (e) => {
+tasksPageContainer.addEventListener("click", async (e) => {
   const taskCard = e.target.closest(".task-card");
   if (!taskCard) return;
 
-  //BUSCAR ID DE TAREA
   const taskId = taskCard.dataset.id;
   const task = userTasks.find((t) => String(t.id) === String(taskId));
   if (!task) return;
 
-  //LISTENER DEL CHECKBOX
   const checkbox = e.target.closest(".task-card__check");
   if (checkbox) {
     e.stopPropagation();
-    changeCheckStatus(checkbox.dataset.status, checkbox);
+
+    console.log("click");
+    const newStatus = task.status === "PENDIENTE" ? "COMPLETADA" : "PENDIENTE";
+
+    try {
+      const updatedTask = await updateTask(task.id, {
+        ...task,
+        status: newStatus,
+      });
+
+      task.status = updatedTask.status ?? newStatus;
+      changeTaskStatus(task.status, taskCard);
+      countTasks(userTasks);
+      updateTasksCount(pendingCount, completedCount);
+    } catch (error) {
+      console.error("Error al actualizar el estado:", error);
+    }
     return;
   }
 
-  //LISTENER DE EDIT BTN
   const editTaskBtn = e.target.closest(".task-card__edit-btn");
   if (editTaskBtn) {
     e.stopPropagation();
     taskDialog.setSubjects(userSubjects);
     taskDialog.openEdit(task);
-    return;
   }
 });
 
@@ -105,11 +114,10 @@ let pendingCount = 0;
 let completedCount = 0;
 
 async function init() {
-  //VALIDAR SESION INICIADA
   const user = await requireAuth();
   if (!user) return;
 
-  document.body.style.visibility = 'visible';
+  document.body.style.visibility = "visible";
 
   const loader = createLoadMessage("Cargando tus tareas...");
   tasksPageContainer.append(loader);
@@ -117,13 +125,13 @@ async function init() {
   try {
     const [subjects, rawTasks] = await Promise.all([
       getSubjects(),
-      getTasks()
+      getTasks(),
     ]);
 
     userSubjects = subjects;
-    userTasks = rawTasks.map(task => ({
+    userTasks = rawTasks.map((task) => ({
       ...task,
-      subject: userSubjects.find(s => String(s.id) === String(task.subjectId))
+      subject: userSubjects.find((s) => String(s.id) === String(task.subjectId)),
     }));
 
     loader.remove();
@@ -143,6 +151,21 @@ async function init() {
 
     createTasksLayout();
     resetTasks(userTasks);
+
+    //abrir dialog al buscar una tarea en otra pagina
+    const urlParams = new URLSearchParams(window.location.search);
+    const editId = urlParams.get("edit");
+
+    if (editId) {
+      const cleanUrl = `${window.location.pathname}${window.location.hash}`;
+      window.history.replaceState({}, "", cleanUrl);
+
+      const targetTask = userTasks.find((t) => String(t.id) === String(editId));
+      if (targetTask) {
+        taskDialog.setSubjects(userSubjects);
+        taskDialog.openEdit(targetTask);
+      }
+    }
   } catch (error) {
     console.error(error);
     loader.textContent = "No pudimos cargar tu información. Intenta de nuevo.";
@@ -159,13 +182,14 @@ function resetTasks(tasks) {
 function countTasks(tasks) {
   pendingCount = 0;
   completedCount = 0;
-  tasks?.forEach(t => t.status === "PENDIENTE" ? pendingCount++ : completedCount++);
+  tasks?.forEach((t) =>
+    t.status === "PENDIENTE" ? pendingCount++ : completedCount++
+  );
 }
 
-// FILTRAR TAREAS POR MATERIA
 function filterTasksBySubject(subjectId) {
-  const subjectTasks = userTasks.filter(t =>
-    String(t.subject?.id) === String(subjectId)
+  const subjectTasks = userTasks.filter(
+    (t) => String(t.subject?.id) === String(subjectId)
   );
 
   if (!subjectTasks.length) {
