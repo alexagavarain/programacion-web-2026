@@ -85,7 +85,7 @@ try {
           'abrev' => $abrev
       ]);
 
-      response(['name' => $name, 'abrev' => $abrev], 201);
+      response(['id' => $pdo->lastInsertId(), 'name' => $name, 'abrev' => $abrev], 201);
       break;
     case 'PUT':
       if ($id === null) {

@@ -92,3 +92,14 @@ export function validateSubject({ name, abrev, professor, credits }, { isAdmin =
 
   return errors;
 }
+
+export function validateCareer({ name, abrev }) {
+  const errors = {};
+
+  if (isEmpty(name)) errors.name = "Ingresa el nombre de la carrera";
+  else if (name.trim().length > 50) errors.name = "El nombre no puede tener más de 50 caracteres";
+
+  if (abrev && abrev.trim().length > 10) errors.abrev = "La abreviatura no puede tener más de 10 caracteres";
+
+  return errors;
+}

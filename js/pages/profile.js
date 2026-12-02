@@ -71,6 +71,7 @@ profileForm.addEventListener("submit", async (e) => {
     return;
   }
 
+
   const payload = {
     name,
     email,

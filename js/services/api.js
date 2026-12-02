@@ -1,8 +1,6 @@
-// TASKS ----------------------------------------------------------------
 const TASKS_URL = new URL("../../api/tasks.php", import.meta.url).href;
 const CAREERS_URL = new URL("../../api/careers.php", import.meta.url).href;
 const SUBJECTS_URL = new URL("../../api/subjects.php", import.meta.url).href;
-
 
 export async function getSubjects() {
   const res = await fetch(SUBJECTS_URL);
@@ -165,6 +163,57 @@ export async function getCareers() {
   if (!res.ok) throw new Error(res.status);
   return await res.json();
 }
+
+export async function createCareer(careerData) {
+  const response = await fetch(CAREERS_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(careerData)
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Error al guardar la carrera.");
+  }
+
+  return data;
+}
+
+export async function updateCareer(id, careerData) {
+  const response = await fetch(`${CAREERS_URL}?id=${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(careerData)
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Error al guardar la carrera.");
+  }
+
+  return data;
+}
+
+export async function deleteCareer(id) {
+  const response = await fetch(`${CAREERS_URL}?id=${id}`, {
+    method: "DELETE",
+  });
+
+  if (response.status === 204) {
+    return true;
+  }
+
+  const data = await response.json();
+  throw new Error(data.error || "Error al eliminar la carrera");
+}
+
+
 
 // USUARIOS ----------------------------------------------------------------------------
 const PROFILE_URL = new URL("../../api/profile.php", import.meta.url).href;

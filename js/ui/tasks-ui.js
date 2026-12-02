@@ -100,7 +100,7 @@ export function createEmptyTasksMessage() {
   container.classList.add("no-tasks-container");
 
   const msg = document.createElement("p");
-  msg.textContent = "No tienes tareas";
+  msg.textContent = "No tienes tareas de esta materia.";
   msg.classList.add("load-msg");
 
   container.append(msg);
