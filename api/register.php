@@ -6,20 +6,28 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     response(['error' => 'Método no permitido'], 405);
 }
 
+// LOAD REGISTER DATA
 $d        = readJson();
 $name     = trim($d['name'] ?? '');
 $lastName = trim($d['last-name'] ?? $d['last_name'] ?? '');
 $email    = trim($d['email'] ?? '');
 $password = $d['password'] ?? '';
+$role     = trim($d['role'] ?? 'USER');
 $career   = trim($d['career'] ?? '');
 $semester = (int) ($d['semester'] ?? 0);
 
+// REQUIRE ADMIN EN CREAR ADMIN
+if ($role === 'ADMIN') {
+    requireAdmin();
+}
+
+// VALIDACIONES
 if (
     mb_strlen($name) < 3 ||
     mb_strlen($lastName) < 3 ||
     !filter_var($email, FILTER_VALIDATE_EMAIL) ||
     strlen($password) < 8 ||
-    $career === '' || $semester <= 0 
+    $career === '' || $semester <= 0
 ) {
     response(['error' => 'Datos inválidos'], 422);
 }
@@ -28,50 +36,62 @@ try {
     $pdo = connect();
     $pdo->beginTransaction();
 
+    //OBTENER ID DE GRUPO
     $stmtGroup = $pdo->prepare(
-        'SELECT id FROM groups 
-         WHERE career_id = :career_id
-           AND semester = :semester 
+        'SELECT groups.id, careers.name AS career
+         FROM groups
+         JOIN careers ON groups.career_id = careers.id
+         WHERE groups.career_id = :career_id
+           AND groups.semester = :semester
          LIMIT 1'
     );
     $stmtGroup->execute([
-        'career_id'       => $career,
-        'semester'     => $semester
+        'career_id' => $career,
+        'semester'  => $semester
     ]);
     $foundGroup = $stmtGroup->fetch();
 
     if ($foundGroup) {
-        $groupId = (int) $foundGroup['id'];
+        $groupId    = (int) $foundGroup['id'];
+        $careerName = $foundGroup['career'];
     } else {
-        $pdo->rollBack(); response(['error' => 'El grupo seleccionado no existe'], 404);
+        $pdo->rollBack();
+        response(['error' => 'El grupo seleccionado no existe'], 404);
     }
 
+    // INSERT USER
     $stmtUser = $pdo->prepare(
-        'INSERT INTO users (name, last_name, email, password, group_id) 
-         VALUES (:name, :last_name, :email, :hash, :group_id)'
+        'INSERT INTO users (name, last_name, email, password, role, group_id) 
+         VALUES (:name, :last_name, :email, :hash, :role, :group_id)'
     );
     $stmtUser->execute([
         'name'      => $name,
         'last_name' => $lastName,
         'email'     => $email,
         'hash'      => password_hash($password, PASSWORD_DEFAULT),
+        'role'      => $role,
         'group_id'  => $groupId
     ]);
 
     $userId = (int) $pdo->lastInsertId();
     $pdo->commit();
 
+    // ABRIR SESION
     response(
         openSession([
             'id'        => $userId,
             'name'      => $name,
             'last_name' => $lastName,
             'email'     => $email,
-            'group_id'  => $groupId
+            'role'      => $role,
+            'group_id'  => $groupId,
+            'career_id' => (int) $career,
+            'career'    => $careerName,
+            'semester'  => $semester
         ]),
         201
     );
-}  catch (PDOException $e) {
+} catch (PDOException $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }

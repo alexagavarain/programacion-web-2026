@@ -1,6 +1,6 @@
 <?php
-require __DIR__ . '/auth.php';
-require __DIR__ . '/db.php';
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/db.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     response(['error' => 'Método no permitido'], 405);
@@ -18,12 +18,13 @@ try {
             users.email AS email,
             users.password AS password,
             users.group_id AS group_id,
+            users.role as role,
             groups.career_id AS career_id,
             careers.name AS career,
             groups.semester AS semester
      FROM users
-     JOIN groups ON groups.id = users.group_id
-     JOIN careers ON groups.career_id = careers.id
+     LEFT JOIN groups ON groups.id = users.group_id
+     LEFT JOIN careers ON groups.career_id = careers.id
      WHERE users.email = :email'
     );
     $stmt->execute(['email' => $email]);
