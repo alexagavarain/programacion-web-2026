@@ -4,15 +4,17 @@
 
 import { createTask, updateTask, deleteTask } from "../services/api.js";
 import { validateTask } from "../services/validators.js";
+import { createSelectSubjectMenu } from "../ui/tasks-ui.js";
 import {
   showError,
   resetError,
   resetErrors,
-  createSelectSubjectMenu,
-  showTaskSuccess,
-  showDeleteTaskSuccess,
-  showTaskError
-} from "../ui/tasks-ui.js";
+} from "../ui/form-ui.js";
+import {
+  successAlert,
+  errorAlert,
+  confirmAlert
+} from "../ui/alerts-ui.js";
 
 const template = document.createElement("template");
 template.innerHTML = `
@@ -147,7 +149,7 @@ class TaskDialog extends HTMLElement {
     this.dialog.showModal();
   }
 
-  //CERRAR DIALOG
+  // CERRAR DIALOG
   close() {
     this.form.reset();
     resetErrors(this.form);
@@ -157,11 +159,11 @@ class TaskDialog extends HTMLElement {
   async handleSubmit() {
     resetErrors(this.form);
 
-    //obtener datos
+    // Obtener datos
     const formData = Object.fromEntries(new FormData(this.form));
     formData.subjectId = this.subjectSelect.value;
 
-    //mostrar errores y devolver
+    // Mostrar errores y devolver
     const errors = validateTask(formData);
     if (Object.keys(errors).length > 0) {
       Object.entries(errors).forEach(([fieldName, message]) => {
@@ -170,7 +172,7 @@ class TaskDialog extends HTMLElement {
       return;
     }
 
-    //construir tarea
+    // Construir tarea
     const payload = {
       title: formData.title,
       description: formData.description || "",
@@ -190,7 +192,6 @@ class TaskDialog extends HTMLElement {
 
       this.close();
 
-
       this.dispatchEvent(
         new CustomEvent("task:saved", {
           bubbles: true,
@@ -198,42 +199,57 @@ class TaskDialog extends HTMLElement {
         })
       );
 
-      showTaskSuccess();
+      successAlert(isEditing ? "Se han guardado los cambios." : "Se ha guardado la tarea.");
     } catch (error) {
       console.error(error);
-      showTaskError();
+      document.activeElement?.blur();
+      this.dialog.close();
+      errorAlert('Error', error.message);
     } finally {
       this.saveBtn.disabled = false;
       this.saveBtn.textContent = "Guardar";
     }
   }
 
+  // ELIMINAR TAREA
   async handleDelete() {
     if (!this.editingTaskId) return;
 
+    const id = this.editingTaskId;
+    const title = this.form.title.value.trim() || "esta tarea";
+
+    document.activeElement?.blur();
+    this.dialog.close();
+
+    const confirmed = await confirmAlert(
+      `¿Eliminar "${title}"?`,
+      "Una vez eliminada, no podrás recuperar esta tarea.",
+      "Sí, eliminar",
+      "Cancelar"
+    );
+
+    if (!confirmed) {
+      this.dialog.showModal();
+      return;
+    }
+
     try {
-      this.deleteBtn.disabled = true;
-      this.deleteBtn.textContent = "Eliminando...";
-
-      const deletedId = this.editingTaskId;
-      await deleteTask(deletedId);
-
-      this.close();
+      await deleteTask(id);
+      document.querySelector(`[data-task-id="${id}"]`)?.remove();
+      this.form.reset();
+      this.editingTaskId = null;
 
       this.dispatchEvent(
         new CustomEvent("task:deleted", {
           bubbles: true,
-          detail: { id: deletedId },
+          detail: { id },
         })
       );
 
-      showDeleteTaskSuccess();
+      successAlert("Se ha eliminado la tarea.");
     } catch (error) {
-      console.error(error);
-      showTaskError();
-    } finally {
-      this.deleteBtn.disabled = false;
-      this.deleteBtn.textContent = "Eliminar";
+      this.dialog.showModal();
+      errorAlert('Error', error.message);
     }
   }
 }

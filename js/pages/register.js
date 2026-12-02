@@ -1,6 +1,7 @@
 // IMPORTS
 import { validateRegister } from "../services/validators.js";
-import { resetErrors, resetError, showError, applyTheme, showRegisterAlert } from "../ui/tasks-ui.js";
+import { resetErrors, resetError, showError, showRegisterAlert } from "../ui/form-ui.js";
+import { applyTheme } from "../ui/global-ui.js";
 import { save, read, STORAGE_KEYS } from "../services/storage.js";
 
 const themeButton = document.querySelector("#theme-button");

@@ -1,5 +1,6 @@
 import "../components/sidebar.js";
 import "../components/task-dialog.js";
+import { requireAuth } from "../services/auth-guard.js";
 import { getTasks, getSubjects } from "../services/api.js";
 import {
   updateTasksCount,
@@ -9,7 +10,7 @@ import {
   changeCheckStatus,
   createTasksLayout,
   createLoadMessage,
-  createEmptyTasksMessage
+  createEmptyTasksMessage,
 } from "../ui/tasks-ui.js";
 
 const subjectsMenu = document.querySelector(".subjects-menu");
@@ -104,6 +105,12 @@ let pendingCount = 0;
 let completedCount = 0;
 
 async function init() {
+  //VALIDAR SESION INICIADA
+  const user = await requireAuth();
+  if (!user) return;
+
+  document.body.style.visibility = 'visible';
+
   const loader = createLoadMessage("Cargando tus tareas...");
   tasksPageContainer.append(loader);
 

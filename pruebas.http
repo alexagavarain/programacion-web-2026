@@ -1,7 +1,7 @@
 @host = http://localhost:8000
 
 ### Listar todas las tareas
-GET {{host}}/api/tasks.php
+GET {{host}}/api/tasks.php;
 
 ### Obtener una tarea por ID
 GET {{host}}/api/tasks.php?id=2

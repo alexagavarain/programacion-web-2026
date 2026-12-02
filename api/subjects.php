@@ -23,7 +23,7 @@ function validateSubject(array $input): array
 }
 
 try {
-    $pdo = conect();
+    $pdo = connect();
     $method = $_SERVER['REQUEST_METHOD'];
     $id = isset($_GET['id']) ? (int) $_GET['id'] : null;
 

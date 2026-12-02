@@ -23,7 +23,7 @@
   --secondary-gray: #B6C2D0;
   --gray-white: #F1F5FF;
   --light-gray-blue: #d7e0eb;
-  --error-red: #d24356;
+  --error-red: #dc4c5f;
   --error-red-light: #ec7e8d;
   --white: white;
   --black: black;
@@ -295,7 +295,7 @@ ul {
   height: 38px;
   padding: 0 12px;
   background-color: var(--color-background);
-  border: 2px solid var(--light-focus);
+  border: 2px solid var(--light-gray-blue);
   border-radius: 10px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, padding 0.2s ease;
 
@@ -385,12 +385,12 @@ ul {
   padding-top: 8px;
 }
 
-.sidebar__register-item {
-  color: var(--color-link);
+.sidebar__logout-item {
+  color: var(--error-red);
 
   &:hover {
-    background-color: color-mix(in srgb, var(--color-link) 12%, transparent);
-    color: var(--color-link);
+    background-color: color-mix(in srgb, var(--error-red) 12%, transparent);
+    color: var(--error-red);
   }
 }
 
@@ -773,20 +773,7 @@ ul {
   vertical-align: middle;
 }
 
-/* --- Register Form --- */
-.register__body {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.register__main {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  width: 50%;
-}
+/* --- Form --- */
 
 .form__title {
   font-weight: bold;
@@ -844,30 +831,6 @@ ul {
   border-color: var(--error-red);
 }
 
-.register__radio-input {
-  margin-left: 30px;
-}
-
-#register-button {
-  margin-top: 0.7rem;
-  margin-bottom: 1rem;
-  height: 40px;
-  width: 100%;
-  font-size: 1rem;
-  font-weight: 400;
-  background-color: var(--color-primary);
-  color: var(--color-text-on-primary);
-  border-radius: 13px;
-  border: 1px solid transparent;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
-
-  &:hover {
-    background-color: var(--color-background-secondary);
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-    cursor: pointer;
-  }
-}
 
 .field-error {
   color: var(--error-red);
@@ -1080,19 +1043,29 @@ ul {
 }
 
 .auth-tabs__item {
+  flex: 1;
   text-align: center;
   text-decoration: none;
   font-size: 0.875rem;
   color: var(--secondary-blue-gray);
   padding: 8px 12px;
+  border: none;
   border-radius: 9px;
+  background-color: transparent;
+  cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-}
 
-.auth-tabs__item.is-active {
-  background-color: #ffffff;
-  color: var(--primary-blue);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  &:hover:not(.is-active) {
+    color: var(--primary-blue);
+    background-color: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  &.is-active {
+    background-color: #ffffff;
+    color: var(--primary-blue);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
 }
 
 .auth-heading {

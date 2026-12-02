@@ -1,6 +1,6 @@
 <?php 
 
-function conect(): PDO
+function connect(): PDO
 {
     static $pdo = null;
     if ($pdo !== null) {
