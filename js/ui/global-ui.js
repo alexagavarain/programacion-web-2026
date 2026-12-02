@@ -8,3 +8,16 @@ export function applyTheme(theme) {
     themeLabel.textContent = theme === 'dark' ? "Modo oscuro" : "Modo claro";
   }
 }
+
+export function loader(button, isLoading, loadingText = "Cargando...") {
+  if (isLoading) {
+    button.dataset.originalHtml = button.innerHTML;
+    button.disabled = true;
+    button.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span>${loadingText}`;
+  } else {
+    button.disabled = false;
+    if (button.dataset.originalHtml) {
+      button.innerHTML = button.dataset.originalHtml;
+    }
+  }
+}

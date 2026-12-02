@@ -5,8 +5,9 @@ import {
   showError,
   renderLoginForm,
   renderRegisterForm,
-  createSelectCareerMenu
+  createSelectCareerMenu,
 } from "../ui/form-ui.js";
+import { loader } from "../ui/global-ui.js"
 import { login, register, getCareers } from "../services/api.js";
 import { getSession } from "../services/api.js";
 
@@ -108,8 +109,18 @@ async function access(action, validator, form) {
     return;
   }
 
+  //SPINNER DE CARGA
+  const submitBtn = form.querySelector('button[type="submit"]');
+  if (!submitBtn) return;
+
+  const isRegister = form.dataset.mode === "register";
+  loader(
+    submitBtn,
+    true,
+    isRegister ? "Creando cuenta..." : "Iniciando sesión..."
+  );
+
   try {
-    console.table(formData);
     user = await action(formData);
     form.reset();
     window.location.href = "pages/tasks.html";
@@ -121,6 +132,8 @@ async function access(action, validator, form) {
     } else if (error.message.toLowerCase().includes("grupo")) {
       targetField = "semester";
     }
+
+    loader(submitBtn, false);
 
     showError(form, targetField, error.message);
   }

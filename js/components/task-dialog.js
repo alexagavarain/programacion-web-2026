@@ -15,6 +15,7 @@ import {
   errorAlert,
   confirmAlert
 } from "../ui/alerts-ui.js";
+import { loader } from "../ui/global-ui.js";
 
 const template = document.createElement("template");
 template.innerHTML = `
@@ -181,10 +182,10 @@ class TaskDialog extends HTMLElement {
       dueTime: formData.due_time || "",
     };
 
-    try {
-      this.saveBtn.disabled = true;
-      this.saveBtn.textContent = "Guardando...";
+    //spinner
+    loader(this.saveBtn, true, "Guardando");
 
+    try {
       const isEditing = this.editingTaskId !== null;
       const savedTask = isEditing
         ? await updateTask(this.editingTaskId, payload)
@@ -206,8 +207,7 @@ class TaskDialog extends HTMLElement {
       this.dialog.close();
       errorAlert('Error', error.message);
     } finally {
-      this.saveBtn.disabled = false;
-      this.saveBtn.textContent = "Guardar";
+      loader(this.saveBtn, false)
     }
   }
 
