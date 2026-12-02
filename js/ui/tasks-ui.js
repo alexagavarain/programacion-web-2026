@@ -1,11 +1,11 @@
 import dayjs from "https://cdn.jsdelivr.net/npm/dayjs@1/+esm";
-import "https://cdn.jsdelivr.net/npm/dayjs@1/locale/es/+esm";
+import es from "https://cdn.jsdelivr.net/npm/dayjs@1/locale/es/+esm";
 import relativeTime from "https://cdn.jsdelivr.net/npm/dayjs@1/plugin/relativeTime/+esm";
 import calendar from "https://cdn.jsdelivr.net/npm/dayjs@1/plugin/calendar/+esm";
 
 dayjs.extend(relativeTime);
 dayjs.extend(calendar);
-dayjs.locale("es");
+dayjs.locale(es);
 
 
 const tasksPageContainer = document.querySelector(".tasks__content");
@@ -51,8 +51,8 @@ export function createTasksLayout() {
   const pending = createTaskSection({
     sectionId: "pending-tasks",
     titleContainerClass: "pending-tasks__title",
-    dotSrc: "/assets/icons/pending-tasks-dot.svg",
-    dotAlt: "Ícono tareas pendientes",
+    dotSrc: "../assets/icons/pending-tasks-dot.svg",
+    dotAlt: "",
     titleId: "pending-tasks__title-txt",
     listId: "pending-tasks__list",
   });
@@ -60,8 +60,8 @@ export function createTasksLayout() {
   const completed = createTaskSection({
     sectionId: "completed-tasks",
     titleContainerClass: "completed-tasks__title",
-    dotSrc: "/assets/icons/completed-tasks-dot.svg",
-    dotAlt: "Ícono tareas completadas",
+    dotSrc: "../assets/icons/completed-tasks-dot.svg",
+    dotAlt: "",
     titleId: "completed-tasks__title-txt",
     listId: "completed-tasks__list",
   });
@@ -77,7 +77,7 @@ export function createTasksLayout() {
 
 export function updateTasksCount(pendingCount, completedCount) {
   const tasksSummary = document.querySelector(".page__summary");
-  tasksSummary.textContent = `${pendingCount} pendientes • ${completedCount} completadas`;
+  tasksSummary.textContent = `${pendingCount} ${pendingCount === 1 ? "pendiente" : "pendientes"} • ${completedCount} ${completedCount === 1 ? "completada" : "completadas"}`;
 
   if (pendingTasksSubtitle) {
     pendingTasksSubtitle.textContent = `PENDIENTES (${pendingCount})`;
@@ -132,11 +132,17 @@ export function createTaskCards(tasks) {
     const taskContentBox = document.createElement("div");
     taskContentBox.classList.add("task-card__content");
 
-    const checkbox = document.createElement("img");
+    const checkbox = document.createElement("button");
+    checkbox.type = "button";
     checkbox.dataset.status = isPending ? "pending" : "completed";
-    checkbox.src = isPending ? "/assets/icons/pending-check-icon.svg" : "/assets/icons/completed-check-icon.svg";
-    checkbox.alt = isPending ? "Check desmarcado" : "Check marcado";
+    checkbox.setAttribute("aria-pressed", isPending ? "false" : "true");
+    checkbox.setAttribute("aria-label", `Completar ${t.title}`);
     checkbox.classList.add("task-card__check");
+
+    const checkIcon = document.createElement("img");
+    checkIcon.src = isPending ? "../assets/icons/pending-check-icon.svg" : "../assets/icons/completed-check-icon.svg";
+    checkIcon.alt = "";
+    checkbox.append(checkIcon);
 
     const taskCardData = document.createElement("div");
     taskCardData.classList.add("task-card__data");
@@ -146,10 +152,15 @@ export function createTaskCards(tasks) {
     taskTitle.classList.add("task-card__title");
     taskTitle.classList.toggle("is-completed", !isPending);
 
-    const editIcon = document.createElement("img");
+    const editIcon = document.createElement("button");
+    editIcon.type = "button";
     editIcon.classList.add("task-card__edit-btn")
-    editIcon.src = "/assets/icons/edit-icon.svg";
-    editIcon.alt = "Editar tarea";
+    editIcon.setAttribute("aria-label", `Editar ${t.title}`);
+
+    const editImg = document.createElement("img");
+    editImg.src = "../assets/icons/edit-icon.svg";
+    editImg.alt = "";
+    editIcon.append(editImg);
 
     const taskDescription = document.createElement("p");
     taskDescription.textContent = t.description;
@@ -166,8 +177,8 @@ export function createTaskCards(tasks) {
     const taskDateInfo = document.createElement("span");
     taskDateInfo.classList.add("task-card__date-info");
     const dateIcon = document.createElement("img");
-    dateIcon.src = "/assets/icons/date-icon.svg";
-    dateIcon.alt = "Fecha de la tarea";
+    dateIcon.src = "../assets/icons/date-icon.svg";
+    dateIcon.alt = "";
     dateIcon.classList.add("task-card__date-icon")
     const taskDate = document.createElement("p")
     taskDate.classList.add("task-card__date");
@@ -233,12 +244,12 @@ export function createSelectSubjectMenu(subjects) {
 
 const STATUS_CONFIG = {
   PENDIENTE: {
-    src: "/assets/icons/pending-check-icon.svg",
-    alt: "Check desmarcado",
+    src: "../assets/icons/pending-check-icon.svg",
+    pressed: "false",
   },
   COMPLETADA: {
-    src: "/assets/icons/completed-check-icon.svg",
-    alt: "Check marcado",
+    src: "../assets/icons/completed-check-icon.svg",
+    pressed: "true",
   },
 };
 
@@ -246,12 +257,13 @@ export function changeTaskStatus(newStatus, taskCard) {
   const checkbox = taskCard.querySelector(".task-card__check");
   const title = taskCard.querySelector(".task-card__title");
   const isCompleted = newStatus === "COMPLETADA";
-  const { src, alt } = STATUS_CONFIG[newStatus];
+  const { src, pressed } = STATUS_CONFIG[newStatus];
+  const hadFocus = document.activeElement === checkbox;
 
   if (checkbox) {
     checkbox.dataset.status = newStatus;
-    checkbox.src = src;
-    checkbox.alt = alt;
+    checkbox.setAttribute("aria-pressed", pressed);
+    checkbox.querySelector("img").src = src;
   }
 
   taskCard.classList.toggle("is-completed", isCompleted);
@@ -262,6 +274,9 @@ export function changeTaskStatus(newStatus, taskCard) {
   } else {
     pendingTasksContainer?.append(taskCard);
   }
+
+  // Al mover la tarjeta se pierde el foco, se regresa al check
+  if (hadFocus) checkbox.focus();
 }
 
 export function formatDueDate(dueDate, dueTime = "") {

@@ -154,16 +154,25 @@ class Sidebar extends HTMLElement {
       setTimeout(() => document.body.classList.remove("is-animating"), 260);
     };
 
+    // MENU ARIA-EXPANDED
+    // the same class collapses the sidebar on desktop but opens the menu on mobile
+    const updateMenuExpanded = () => {
+      const hasClass = sidebarBody.classList.contains("sidebar__body--open");
+      menuButton.setAttribute("aria-expanded", String(isDesktop() ? !hasClass : hasClass));
+    };
+
     // SIDEBAR STATUS
     const savedCollapsed = Boolean(read(STORAGE_KEYS.sidebarCollapsed, false));
     if (isDesktop() && savedCollapsed) {
       sidebarBody.classList.add("sidebar__body--open");
     }
+    updateMenuExpanded();
 
     // HAMBURGER MENU
     menuButton.addEventListener("click", () => {
       animateLayout();
       const isNowCollapsed = sidebarBody.classList.toggle("sidebar__body--open");
+      updateMenuExpanded();
       if (isNowCollapsed) {
         this.hideSearchResults();
       }
@@ -233,6 +242,7 @@ class Sidebar extends HTMLElement {
       if (isDesktop() && sidebarBody.classList.contains("sidebar__body--open")) {
         animateLayout();
         sidebarBody.classList.remove("sidebar__body--open");
+        updateMenuExpanded();
         save(STORAGE_KEYS.sidebarCollapsed, false);
         searchInput?.focus();
       }
@@ -244,7 +254,8 @@ class Sidebar extends HTMLElement {
     applyTheme(theme);
 
     themeButton.addEventListener("click", () => {
-      theme = theme === "light" ? "dark" : "light";
+      // reads the current theme from the page because the settings page can also change it
+      theme = document.body.classList.contains("dark") ? "light" : "dark";
       applyTheme(theme);
       save(STORAGE_KEYS.theme, theme);
     });

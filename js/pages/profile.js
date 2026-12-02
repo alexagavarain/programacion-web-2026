@@ -9,14 +9,18 @@ import {
 } from "../ui/form-ui.js";
 import { successAlert, errorAlert } from "../ui/alerts-ui.js";
 import { loader } from "../ui/global-ui.js";
-import { validateRegister } from "../services/validators.js";
+import { validateProfile } from "../services/validators.js";
 
 const profileForm = document.getElementById("profile-form");
 const saveBtn = document.getElementById("save-profile-btn");
 const careerSelect = document.getElementById("profile-career");
+const careerField = document.getElementById("profile-career-field");
+const semesterField = document.getElementById("profile-semester-field");
+const emailHint = document.getElementById("desc-profile-email");
 
 let currentUser = null;
 let careers = [];
+let isAdmin = false;
 
 async function loadCareers() {
   try {
@@ -59,7 +63,13 @@ profileForm.addEventListener("submit", async (e) => {
   const name = formData.name.trim();
   const email = formData.email.trim();
 
-  validateRegister(name, email);
+  const errors = validateProfile(formData, isAdmin);
+  if (Object.keys(errors).length > 0) {
+    Object.entries(errors).forEach(([fieldName, message]) => {
+      showError(profileForm, fieldName, message);
+    });
+    return;
+  }
 
   const payload = {
     name,
@@ -71,10 +81,9 @@ profileForm.addEventListener("submit", async (e) => {
   loader(saveBtn, true, "Guardando...");
 
   try {
-    console.log(payload);
-    // const updatedUser = await updateProfile(payload);
-    // currentUser = { ...currentUser, ...updatedUser };
-    // fillProfileForm(currentUser);
+    const updatedUser = await updateProfile(payload);
+    currentUser = { ...currentUser, ...updatedUser };
+    fillProfileForm(currentUser);
     successAlert("Se han guardado los cambios de tu perfil.");
   } catch (error) {
     console.error(error);
@@ -89,6 +98,17 @@ async function init() {
   if (!user) return;
 
   currentUser = user;
+  isAdmin = user.role === "ADMIN";
+
+  // The admin has no group and does not use a student email, so those fields are hidden
+  if (isAdmin) {
+    careerField.hidden = true;
+    semesterField.hidden = true;
+    emailHint.hidden = true;
+    // Without this, a screen reader would still read the hidden hint
+    profileForm.email.setAttribute("aria-describedby", "");
+  }
+
   document.body.style.visibility = "visible";
   await loadCareers();
   fillProfileForm(currentUser);

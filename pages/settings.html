@@ -21,7 +21,7 @@
   </script>
 </head>
 
-<body class="layout" id="top">
+<body class="layout" id="top" style="visibility: hidden;">
   <sidebar-component></sidebar-component>
 
   <div class="page">
@@ -32,7 +32,27 @@
       </div>
     </header>
 
-    <main class="setting__content"></main>
+    <main class="setting__content">
+      <form class="form-container setting__form" id="settings-form" novalidate>
+        <fieldset class="setting__group" aria-describedby="desc-theme">
+          <legend class="setting__legend">Apariencia</legend>
+          <small id="desc-theme" class="field-hint setting__hint">
+            Elige cómo se ve UniTasks. También puedes cambiarlo desde la barra lateral.
+          </small>
+
+          <div class="setting__options">
+            <label class="setting__option">
+              <input type="radio" name="theme" value="light">
+              Modo claro
+            </label>
+            <label class="setting__option">
+              <input type="radio" name="theme" value="dark">
+              Modo oscuro
+            </label>
+          </div>
+        </fieldset>
+      </form>
+    </main>
   </div>
 
   <script type="module" src="../js/pages/settings.js"></script>

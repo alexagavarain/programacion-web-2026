@@ -50,7 +50,7 @@ function requireAdmin(): array
 {
     $u = loginAccess();
     if ($u['role'] !== 'ADMIN') {
-        responder(['error' => 'No tienes permiso para esta acción'], 403);
+        response(['error' => 'No tienes permiso para esta acción'], 403);
     }
     return $u;
 }

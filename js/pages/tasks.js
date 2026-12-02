@@ -12,6 +12,7 @@ import {
   createLoadMessage,
   createEmptyTasksMessage,
 } from "../ui/tasks-ui.js";
+import { errorAlert } from "../ui/alerts-ui.js";
 
 const subjectsMenu = document.querySelector(".subjects-menu");
 const tasksPageContainer = document.querySelector(".tasks__content");
@@ -69,6 +70,7 @@ tasksPageContainer.addEventListener("click", async (e) => {
       updateTasksCount(pendingCount, completedCount);
     } catch (error) {
       console.error("Error al actualizar el estado:", error);
+      errorAlert("No se pudo actualizar la tarea", error.message);
     }
     return;
   }

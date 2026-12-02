@@ -19,13 +19,14 @@
   /* BASE COLORS: LIGHT */
   --primary-blue: #2563E1;
   --primary-blue-hover: #255dcb;
-  --secondary-blue-gray: #64769A;
+  --primary-blue-dark: #1f53c0;
+  --secondary-blue-gray: #56678A;
   --light-focus: #a8c5ff;
   --secondary-gray: #B6C2D0;
   --gray-white: #F1F5FF;
   --light-gray-blue: #d7e0eb;
-  --error-red: #dc4c5f;
-  --error-red-hover: #c94355;
+  --error-red: #c33349;
+  --error-red-hover: #a92c40;
   --error-red-light: #ec7e8d;
   --white: white;
   --black: black;
@@ -61,6 +62,9 @@
   --color-text-secondary: var(--secondary-blue-gray);
   --color-text-on-primary: var(--white);
   --color-primary: var(--primary-blue);
+  /* primary as text on tinted backgrounds, keeps 4.5:1 */
+  --color-primary-text: var(--primary-blue-dark);
+  --color-error: var(--error-red);
   --color-secondary-button: var(--secondary-blue-gray);
   --color-border: var(--secondary-gray);
   --color-hover-background: var(--secondary-gray);
@@ -79,6 +83,7 @@
   --task-card-width: 270px;
   --task-card-height: 140px;
   --font-size: 16px;
+  --title-size: 1.6rem;
 }
 
 /* DARK MODE */
@@ -90,6 +95,8 @@
   --color-text: var(--white);
   --color-text-secondary: var(--light-blue-gray);
   --color-primary: var(--light-blue);
+  --color-primary-text: var(--light-blue-gray);
+  --color-error: var(--error-red-light);
   --color-border: var(--charcoal-gray);
   --color-hover-background: var(--slate-gray);
   --color-card-border: var(--slate-gray);
@@ -101,26 +108,20 @@
   --color-menu-shadow: var(--shadow-black-60);
 }
 
+/* Subject color mixed with black keeps the text at 4.5:1 or more */
 .dark .subjects-menu button,
 .dark .task-card__subject {
-  background-color: var(--subject-color, var(--primary-blue));
+  background-color: color-mix(in srgb, var(--subject-color, var(--primary-blue)) 65%, black);
   color: color-mix(in srgb, var(--subject-color, #9ca3af) 15%, white);
 }
 
 .dark .subjects-menu button:hover {
   background-color: color-mix(in srgb, var(--subject-color, #9ca3af) 15%, white);
-  color: var(--subject-color, var(--primary-blue));
+  color: color-mix(in srgb, var(--subject-color, var(--primary-blue)) 65%, black);
 }
 
-.dark .subjects-menu button,
-.dark .task-card__subject {
-  background-color: var(--subject-color, var(--primary-blue));
-  color: color-mix(in srgb, var(--subject-color, #9ca3af) 15%, white);
-}
-
-.dark .subjects-menu button:hover {
-  background-color: color-mix(in srgb, var(--subject-color, #9ca3af) 15%, white);
-  color: var(--subject-color, var(--primary-blue));
+.dark .subject-card__pill {
+  color: color-mix(in srgb, var(--subject-color) 55%, white);
 }
 
 
@@ -281,7 +282,7 @@ ul {
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
   font-size: 0.75rem;
-  color: var(--subject-color);
+  color: color-mix(in srgb, var(--subject-color) 65%, black);
   background-color: color-mix(in srgb, var(--subject-color) 12%, transparent);
 }
 
@@ -303,7 +304,60 @@ ul {
   padding-top: 0.75rem;
   border-top: 1px solid var(--color-card-border);
   font-size: 0.8rem;
-  color: var(--secondary-blue-gray);
+  color: var(--color-text-secondary);
+}
+
+.subject-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Personal subjects: outlined tag, so it doesn't look like the subject pill */
+.subject-card__tag {
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.subject-card__groups {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.subject-card__actions {
+  display: flex;
+  gap: 4px;
+  margin: -4px -6px 0 0;
+}
+
+/* 32px targets on desktop, 44px on mobile (see the mobile block) */
+.subject-card__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  }
+}
+
+.subject-card__delete-btn:hover {
+  background-color: color-mix(in srgb, var(--color-error) 12%, transparent);
+  color: var(--color-error);
 }
 
 /* PROFILE --------------------------------------------------------- */
@@ -329,6 +383,73 @@ ul {
   display: flex;
   justify-content: flex-end;
   margin-top: 1.25rem;
+}
+
+/* SETTINGS --------------------------------------------------------- */
+
+.setting__content {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-block: 1.5rem;
+}
+
+.setting__form {
+  width: 100%;
+  max-width: 520px;
+  padding: 1.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--color-card-border);
+  box-shadow: 1px 2px 20px var(--color-card-shadow);
+  background-color: transparent;
+}
+
+.setting__group {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.setting__legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.field-hint.setting__hint {
+  display: block;
+  margin: 4px 0 14px 0;
+}
+
+.setting__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Each option is a 44px tall target; the radio dot marks the choice, not only the color */
+.setting__option {
+  display: inline-flex;
+  flex: 1 1 160px;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  &:has(input:checked) {
+    border-color: var(--color-primary);
+    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  }
+
+  input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--color-primary);
+  }
 }
 
 
@@ -412,12 +533,14 @@ ul {
   &:focus-within {
     border-color: var(--color-primary);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
+    outline: 2px solid var(--light-focus);
+    outline-offset: 2px;
   }
 }
 
 .sidebar-search-icon {
   flex: 0 0 18px;
-  color: var(--secondary-blue-gray);
+  color: var(--color-text-secondary);
 }
 
 .sidebar-search__input {
@@ -512,12 +635,12 @@ ul {
 
 .sidebar__navbar-item--active {
   background-color: color-mix(in srgb, var(--color-primary) 14%, transparent);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 600;
 
   &:hover {
     background-color: color-mix(in srgb, var(--color-primary) 18%, transparent);
-    color: var(--color-primary);
+    color: var(--color-primary-text);
   }
 }
 
@@ -541,11 +664,11 @@ ul {
 }
 
 .sidebar__logout-item {
-  color: var(--error-red);
+  color: var(--color-error);
 
   &:hover {
-    background-color: color-mix(in srgb, var(--error-red) 12%, transparent);
-    color: var(--error-red);
+    background-color: color-mix(in srgb, var(--color-error) 12%, transparent);
+    color: var(--color-error);
   }
 }
 
@@ -677,8 +800,8 @@ ul {
   vertical-align: middle;
   width: auto;
   margin: 0px;
-  font-size: clamp(1rem, 0.9rem + 0.6vw, 1.2rem);
-  font-weight: 400;
+  font-size: var(--title-size);
+  font-weight: 600;
 }
 
 .page__summary {
@@ -695,7 +818,6 @@ ul {
 .tasks__status-title {
   display: inline-block;
   vertical-align: middle;
-  font-family: 'Inter', sans-serif;
   text-transform: uppercase;
   font-size: 0.8rem;
   font-weight: 500;
@@ -728,7 +850,7 @@ ul {
   width: 150px;
   height: 38px;
   font-size: 0.95rem;
-  background-color: var(--color-primary);
+  background-color: var(--primary-blue);
   color: var(--color-text-on-primary);
   border-radius: 9px;
   border: 2px solid transparent;
@@ -752,15 +874,15 @@ ul {
 
   button {
     background-color: color-mix(in srgb, var(--subject-color, #9ca3af) 15%, white);
-    color: var(--subject-color, var(--primary-blue));
+    color: color-mix(in srgb, var(--subject-color, var(--primary-blue)) 65%, black);
     border: none;
     border-radius: 50px;
-    padding: 3px 10px;
+    padding: 6px 14px;
     font-size: 0.9rem;
     transition: background-color 0.3s ease, color 0.3s ease;
 
     &:hover {
-      background-color: var(--subject-color, var(--primary-blue));
+      background-color: color-mix(in srgb, var(--subject-color, var(--primary-blue)) 65%, black);
       color: color-mix(in srgb, var(--subject-color, #9ca3af) 15%, white);
       cursor: pointer;
     }
@@ -795,8 +917,9 @@ ul {
   }
 }
 
-.task-card.is-completed {
-  opacity: 0.6;
+/* Only the color bar fades: the text keeps 4.5:1, and the line-through and the green check mark the task as done */
+.task-card.is-completed .task-card__color {
+  opacity: 0.4;
 }
 
 .task-card__title.is-completed,
@@ -838,11 +961,34 @@ ul {
   overflow: hidden
 }
 
+/* Buttons keep the 18px icon but get a 24px touch area */
+.task-card__check,
+.task-card__edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
 .task-card__check {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
-  margin-right: 10px;
+  flex: 0 0 24px;
+  margin: -3px 7px 0 -3px;
+
+  img {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.task-card__edit-btn {
+  flex: 0 0 24px;
+  margin: -5px -5px 0 0;
 }
 
 .task-card__data {
@@ -911,10 +1057,10 @@ ul {
 
 .task-card__subject {
   background-color: color-mix(in srgb, var(--subject-color, #9ca3af) 15%, white);
-  color: var(--subject-color, var(--primary-blue));
+  color: color-mix(in srgb, var(--subject-color, var(--primary-blue)) 65%, black);
   border-radius: 20px;
   border: none;
-  padding: 3px 10px;
+  padding: 4px 12px;
   margin: 0;
   min-width: 0;
   flex: 0 1 auto;
@@ -1022,9 +1168,17 @@ ul {
 
 
 .field-error {
-  color: var(--error-red);
+  color: var(--color-error);
   font-size: 0.8rem;
   margin-left: 4px;
+  text-align: start;
+}
+
+.field-hint {
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  margin-left: 4px;
+  text-align: start;
 }
 
 .invalid {
@@ -1100,6 +1254,63 @@ ul {
   min-width: 0;
 }
 
+.subject-modal__color {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The color name is in the select; the sample only helps to see it */
+.subject-modal__swatch {
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+}
+
+.subject-modal__groups {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: none;
+  text-align: start;
+
+  legend {
+    padding: 0;
+  }
+}
+
+.subject-modal__group-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+
+/* Each group is a 44px target; the checkbox marks the choice, not only the color */
+.subject-modal__group-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &:has(input:checked) {
+    border-color: var(--color-primary);
+    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  }
+
+  input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--color-primary);
+  }
+}
+
 .task-modal__actions {
   display: flex;
   align-items: center;
@@ -1154,7 +1365,7 @@ ul {
 
 #save-modal-btn {
   width: 50%;
-  background-color: var(--color-primary);
+  background-color: var(--primary-blue);
   color: var(--color-text-on-primary);
   border: 2px solid transparent;
   padding: 6px 14px;
@@ -1260,7 +1471,7 @@ ul {
 }
 
 .auth-heading__title {
-  font-size: 1.65rem;
+  font-size: var(--title-size);
   margin: 0 0 6px 0;
   color: #0f172a;
 }
@@ -1310,11 +1521,19 @@ ul {
 .auth-link {
   color: var(--primary-blue);
   font-size: 0.85rem;
-  text-decoration: none;
+  text-decoration: underline;
 }
 
 .auth-link:hover {
   text-decoration: underline;
+}
+
+.auth-link--button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .auth-link--muted {
@@ -1432,6 +1651,10 @@ button[type="submit"]:disabled {
 @media (max-width: 767px) {
 
   /* Mobiles */
+  :root {
+    --title-size: 1.35rem;
+  }
+
   .layout,
   .layout:has(.sidebar__body--open) {
     display: grid;
@@ -1489,6 +1712,34 @@ button[type="submit"]:disabled {
     grid-template-columns: 1fr;
   }
 
+  .subject-card__action {
+    width: 44px;
+    height: 44px;
+  }
+
+  .subject-card__actions {
+    margin: -10px -12px 0 0;
+  }
+
+  /* 44px touch area on mobile, icon stays in place */
+  .task-card__check {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    margin: -13px -3px 0 -13px;
+  }
+
+  .task-card__edit-btn {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    margin: -15px -15px 0 0;
+  }
+
+  .subjects-menu button {
+    min-height: 44px;
+  }
+
   .new-task-button {
     flex: 0 0 39px;
     width: 39px;
@@ -1497,6 +1748,15 @@ button[type="submit"]:disabled {
     gap: 0;
     font-size: 0;
     line-height: 0;
+  }
+
+  /* The profile save button has no icon, so it keeps its text */
+  .profile__actions .new-task-button {
+    flex: 0 0 auto;
+    width: 150px;
+    height: 44px;
+    font-size: 0.95rem;
+    line-height: normal;
   }
 
   .page-header {
