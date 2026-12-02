@@ -1,7 +1,7 @@
 <?php
-require __DIR__ . '/helpers.php';
-require __DIR__ . '/auth.php';
-require __DIR__ . '/db.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/db.php';
 
 $user = loginAccess();
 $userId = $user['id'];
@@ -18,12 +18,24 @@ function validateTask(array $input): array {
         response(['error' => 'El título es obligatorio'], 422);
     }
 
+    if (strlen($title) > 100) {
+        response(['error' => 'El título no puede tener más de 100 caracteres'], 422);
+    }
+
     if (strlen($title) < 3) {
         response(['error' => 'El título debe contener al menos 3 letras'], 422);
     }
 
     if ($subjectId <= 0) {
         response(['error' => 'Debes seleccionar una materia'], 422);
+    }
+
+    if ($description !== '' && strlen($description) > 500) {
+        response(['error' => 'La descripción no puede tener más de 500 caracteres'], 422);
+    }
+
+    if (!in_array($status, ['PENDIENTE', 'COMPLETADA'], true)) {
+        response(['error' => 'El estado debe ser "PENDIENTE" o "COMPLETADA"'], 422);
     }
 
     if ($dueDate === '') {

@@ -20,12 +20,13 @@ function openSession(array $u): array
     $_SESSION['user'] = [
         'id'        => (int) $u['id'],
         'name'      => $u['name'],
-        'last_name' => $u['last_name'],
+        'last_name' => $u['last_name'] ?? '',
         'email'     => $u['email'],
-        'group_id'  => (int) $u['group_id'],
-        'career_id' => (int) $u['career_id'],
-        'career'    => $u['career'],
-        'semester'  => $u['semester'],
+        'role'      => $u['role'] ?? 'USER',
+        'group_id'  => isset($u['group_id']) ? (int) $u['group_id'] : null,
+        'career_id' => isset($u['career_id']) ? (int) $u['career_id'] : null,
+        'career'    => $u['career'] ?? '',
+        'semester'  => $u['semester'] ?? null,
     ];
     return $_SESSION['user'];
 }
@@ -45,11 +46,11 @@ function loginAccess(): array
     return $u;
 }
 
-function adminAccess(): array
+function requireAdmin(): array
 {
-    // $u = loginAccess();
-    // if ($u['rol'] !== 'admin') {
-    //     responder(['error' => 'No tienes permiso para esta acción'], 403);
-    // }
-    // return $u;
+    $u = loginAccess();
+    if ($u['role'] !== 'ADMIN') {
+        responder(['error' => 'No tienes permiso para esta acción'], 403);
+    }
+    return $u;
 }
