@@ -173,6 +173,7 @@ export function renderRegisterForm(container) {
           <option value="7">7</option>
           <option value="9">9</option>
         </select>
+        <span class="field-error" data-error-para="semester"></span>
       </div>
 
       <button type="submit" id="register-submit-btn" class="auth-submit-btn">

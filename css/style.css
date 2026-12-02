@@ -1298,6 +1298,28 @@ ul {
   }
 }
 
+.btn-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--secondary-blue-gray);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+button[type="submit"]:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
 
 /* ==========================================================================
    6. Responsivo y a11y
