@@ -30,7 +30,7 @@ try {
     switch ($method) {
         case 'GET':
             if ($id !== null) {
-                $stmt = $pdo->prepare('SELECT id, name, color FROM subjects WHERE id = :id');
+                $stmt = $pdo->prepare('SELECT id, name, color, professor, credits, abrev FROM subjects WHERE id = :id');
                 $stmt->execute(['id' => $id]);
                 $subject = $stmt->fetch();
 
@@ -41,7 +41,7 @@ try {
             }
 
             $search = trim($_GET['search'] ?? '');
-            $stmt = $pdo->prepare('SELECT id, name, color FROM subjects WHERE name LIKE :search ORDER BY id');
+            $stmt = $pdo->prepare('SELECT id, name, color, professor, credits, abrev FROM subjects WHERE name LIKE :search ORDER BY id');
             $stmt->execute(['search' => "%$search%"]);
 
             response($stmt->fetchAll());

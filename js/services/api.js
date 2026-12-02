@@ -3,6 +3,15 @@ const TASKS_URL = new URL("../../api/tasks.php", import.meta.url).href;
 const CAREERS_URL = new URL("../../api/careers.php", import.meta.url).href;
 const SUBJECTS_URL = new URL("../../api/subjects.php", import.meta.url).href;
 
+
+export async function getSubjects() {
+  const res = await fetch(SUBJECTS_URL);
+  if (!res.ok) throw new Error(res.status);
+  return await res.json();
+}
+
+// TASKS -----------------------------------------------------------------------------
+
 export async function getTasks() {
   const res = await fetch(TASKS_URL);
   if (!res.ok) throw new Error(res.status);
@@ -11,12 +20,6 @@ export async function getTasks() {
 
 export async function getTaskById(id) {
   const res = await fetch(`${TASKS_URL}?id=${id}`);
-  if (!res.ok) throw new Error(res.status);
-  return await res.json();
-}
-
-export async function getSubjects() {
-  const res = await fetch(SUBJECTS_URL);
   if (!res.ok) throw new Error(res.status);
   return await res.json();
 }
