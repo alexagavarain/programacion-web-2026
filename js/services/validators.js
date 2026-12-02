@@ -12,7 +12,7 @@ export const isEmailValid = (email) => {
   return email === 'admin@uabcs.mx' || /^[a-zA-Z0-9._%+-]+@alu\.uabcs\.mx$/.test(email);
 }
 
-export function validateRegister({ name, "last-name": lastName, email, password }) {
+export function validateRegister({ name, "last-name": lastName, email, password, career }) {
   const errors = {};
 
   if (isEmpty(name)) errors.name = "Ingresa tu(s) nombre(s)";
@@ -28,6 +28,8 @@ export function validateRegister({ name, "last-name": lastName, email, password 
 
   if (isEmpty(password)) errors.password = "Ingresa tu nueva contraseña"
   else if (!hasMinLength(password, 8)) errors.password = "La contraseña debe tener al menos 8 caracteres";
+
+  if (!career || Number(career <= 0)) errors.career = "Elige una carrera";
 
   return errors;
 }

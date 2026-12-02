@@ -5,14 +5,25 @@ import {
   showError,
   renderLoginForm,
   renderRegisterForm,
+  createSelectCareerMenu
 } from "../ui/form-ui.js";
-import { login, register } from "../services/api.js";
+import { login, register, getCareers } from "../services/api.js";
+import { getSession } from "../services/api.js";
 
 const openLoginBtn = document.getElementById("open-login-btn");
 const openRegisterBtn = document.getElementById("open-register-btn");
 const formContainer = document.getElementById("form-container");
 
 let user = null;
+let careers = [];
+
+async function loadCareers() {
+  try {
+    careers = await getCareers();
+  } catch (error) {
+    console.error(error);
+  }
+}
 
 function switchToLogin() {
   openLoginBtn.classList.add("is-active");
@@ -26,6 +37,7 @@ function switchToRegister() {
   openLoginBtn.classList.remove("is-active");
   document.title = "UniTasks · Crear cuenta";
   renderRegisterForm(formContainer);
+  createSelectCareerMenu(careers);
 }
 
 // PESTAÑAS SUPERIORES
@@ -97,13 +109,27 @@ async function access(action, validator, form) {
   }
 
   try {
+    console.table(formData);
     user = await action(formData);
     form.reset();
     window.location.href = "pages/tasks.html";
   } catch (error) {
-    console.error(error.message);
-    showError(form, "password", error.message || "Ocurrió un error al procesar la solicitud");
+    let targetField = "password";
+
+    if (error.status === 409 || error.message.toLowerCase().includes("correo")) {
+      targetField = "email";
+    } else if (error.message.toLowerCase().includes("grupo")) {
+      targetField = "semester";
+    }
+
+    showError(form, targetField, error.message);
   }
 }
 
-switchToLogin();
+const existingUser = await getSession();
+if (existingUser?.id) {
+  window.location.replace("pages/tasks.html");
+} else {
+  switchToLogin();
+  await loadCareers();
+}

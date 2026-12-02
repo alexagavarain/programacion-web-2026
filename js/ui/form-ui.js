@@ -159,14 +159,10 @@ export function renderRegisterForm(container) {
       </div>
 
       <div class="input-field">
-        <label class="form-label" for="sel-career">Carrera</label>
-        <select class="long-form-input" required id="sel-career" name="career">
-          <option value="Ingenieria en Desarrollo de Software" selected>IDS</option>
-          <option value="Ingeniería en Tecnologías Computacionales">ITC</option>
-          <option value="Ingeniería en Ciberseguridad">IC</option>
-          <option value="Licenciatura en Administración de Tecnologías de la Información">LATI</option>
-        </select>
-      </div>
+          <label class="form-label" for="sel-career">Carrera</label>
+          <select class="long-form-input" required id="sel-career" name="career"></select>
+          <span class="field-error" data-error-para="career"></span>
+        </div>
 
       <div class="input-field">
         <label class="form-label" for="sel-semester">Semestre</label>
@@ -179,14 +175,6 @@ export function renderRegisterForm(container) {
         </select>
       </div>
 
-      <div class="input-field">
-        <label class="form-label" for="sel-group">Grupo</label>
-        <select class="long-form-input" required id="sel-group" name="group">
-          <option value="A" selected>A</option>
-          <option value="B">B</option>
-        </select>
-      </div>
-
       <button type="submit" id="register-submit-btn" class="auth-submit-btn">
         Registrarme
       </button>
@@ -196,4 +184,19 @@ export function renderRegisterForm(container) {
       ¿Ya tienes cuenta? <a href="#" data-switch-auth="login" class="auth-link">Inicia sesión</a>
     </p>
   `;
+}
+
+export function createSelectCareerMenu(careers) {
+  const select = document.getElementById("sel-career");
+  if (!select) return;
+
+  select.innerHTML = `<option value="" disabled selected>Selecciona una carrera</option>`;
+
+  careers.forEach((s) => {
+    const option = document.createElement("option");
+    option.value = s.id;
+    option.textContent = s.name;
+
+    select.appendChild(option);
+  });
 }

@@ -1,6 +1,6 @@
 // TASKS ----------------------------------------------------------------
-
 const TASKS_URL = new URL("../../api/tasks.php", import.meta.url).href;
+const CAREERS_URL = new URL("../../api/careers.php", import.meta.url).href;
 const SUBJECTS_URL = new URL("../../api/subjects.php", import.meta.url).href;
 
 export async function getTasks() {
@@ -71,6 +71,11 @@ export async function deleteTask(id) {
 }
 
 // SESSION --------------------------------------------------------
+const REGISTER_URL = new URL("../../api/register.php", import.meta.url).href;
+const LOGIN_URL = new URL("../../api/login.php", import.meta.url).href;
+const LOGOUT_URL = new URL("../../api/logout.php", import.meta.url).href;
+const SESSION_URL = new URL("../../api/session.php", import.meta.url).href;
+
 
 async function send(url, data) {
   const response = await fetch(url, {
@@ -87,15 +92,23 @@ async function send(url, data) {
   return body;
 }
 
-export const register = (data) => send("../../api/register.php", data);
-export const login = (data) => send("../../api/login.php", data);
+export const register = (data) => send(REGISTER_URL, data);
+export const login = (data) => send(LOGIN_URL, data);
 
 export async function logout() {
-  await fetch("./../api/logout.php", { method: "POST" });
+  await fetch(LOGOUT_URL, { method: "POST" });
 }
 
 export async function getSession() {
-  const response = await fetch("../../api/session.php");
-  const data = await response.json();
-  return data.user;
+  const response = await fetch(SESSION_URL);
+  const user = await response.json();
+  return user;
+}
+
+// CARRERAS -------------------------------------------------------------------------
+
+export async function getCareers() {
+  const res = await fetch(CAREERS_URL);
+  if (!res.ok) throw new Error(res.status);
+  return await res.json();
 }

@@ -1,5 +1,7 @@
 import { save, read, STORAGE_KEYS } from "../services/storage.js";
 import { applyTheme } from "../ui/global-ui.js";
+import { logout } from "../services/api.js";
+import { confirmAlert } from "../ui/alerts-ui.js";
 
 const isSubpage = window.location.pathname.includes("/pages/");
 const base = isSubpage ? "../" : "";
@@ -82,15 +84,14 @@ template.innerHTML = `
       </nav>
 
       <div class="sidebar__footer">
-        <a class="sidebar__navbar-item sidebar__register-item" href="${base}pages/register.html" title="Registro">
+        <a href="#" id="logout-btn" class="sidebar__navbar-item sidebar__logout-item" title="Cerrar sesión">
           <svg class="sidebar__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <line x1="19" x2="19" y1="8" y2="14"></line>
-            <line x1="22" x2="16" y1="11" y2="11"></line>
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
           </svg>
-          <span class="sidebar__label">Registro</span>
+          <span class="sidebar__label">Cerrar sesión</span>
         </a>
 
         <div class="separator-line"></div>
@@ -133,6 +134,7 @@ class Sidebar extends HTMLElement {
     const themeButton = document.querySelector("#theme-button");
     const searchContainer = this.querySelector("#sidebar-search");
     const searchInput = this.querySelector("#sidebar-search-input");
+    const logoutBtn = this.querySelector('#logout-btn');
     const isDesktop = () => window.innerWidth >= 768;
 
     // AVOID RELOAD ANIMATION
@@ -176,6 +178,30 @@ class Sidebar extends HTMLElement {
       applyTheme(theme);
       save(STORAGE_KEYS.theme, theme);
     });
+
+    logoutBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      handleLogout();
+    })
+
+    async function handleLogout() {
+      const confirmed = await confirmAlert(
+        "Cerrar sesión",
+        "¿Deseas cerrar tu sesión?",
+        "Cerrar",
+        "Cancelar"
+      );
+
+      if (!confirmed) return;
+
+      try {
+        await logout();
+      } catch (error) {
+        console.error("Error al cerrar sesión:", error);
+      } finally {
+        window.location.href = `${base}index.html`;
+      }
+    }
 
   }
 }

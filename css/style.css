@@ -23,7 +23,7 @@
   --secondary-gray: #B6C2D0;
   --gray-white: #F1F5FF;
   --light-gray-blue: #d7e0eb;
-  --error-red: #d24356;
+  --error-red: #dc4c5f;
   --error-red-light: #ec7e8d;
   --white: white;
   --black: black;
@@ -295,7 +295,7 @@ ul {
   height: 38px;
   padding: 0 12px;
   background-color: var(--color-background);
-  border: 2px solid var(--light-focus);
+  border: 2px solid var(--light-gray-blue);
   border-radius: 10px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, padding 0.2s ease;
 
@@ -385,12 +385,12 @@ ul {
   padding-top: 8px;
 }
 
-.sidebar__register-item {
-  color: var(--color-link);
+.sidebar__logout-item {
+  color: var(--error-red);
 
   &:hover {
-    background-color: color-mix(in srgb, var(--color-link) 12%, transparent);
-    color: var(--color-link);
+    background-color: color-mix(in srgb, var(--error-red) 12%, transparent);
+    color: var(--error-red);
   }
 }
 
@@ -1043,6 +1043,7 @@ ul {
 }
 
 .auth-tabs__item {
+  flex: 1;
   text-align: center;
   text-decoration: none;
   font-size: 0.875rem;
@@ -1050,17 +1051,21 @@ ul {
   padding: 8px 12px;
   border: none;
   border-radius: 9px;
+  background-color: transparent;
+  cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 
-  &:hover {
-    cursor: pointer;
+  &:hover:not(.is-active) {
+    color: var(--primary-blue);
+    background-color: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   }
-}
 
-.auth-tabs__item.is-active {
-  background-color: #ffffff;
-  color: var(--primary-blue);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  &.is-active {
+    background-color: #ffffff;
+    color: var(--primary-blue);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
 }
 
 .auth-heading {

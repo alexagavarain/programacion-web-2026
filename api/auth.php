@@ -20,7 +20,9 @@ function openSession(array $u): array
     $_SESSION['user'] = [
         'id'     => (int) $u['id'],
         'name' => $u['name'],
+        'last_name' =>$u['last_name'],
         'email'  => $u['email'],
+        'group_id' => $u['group_id']
     ];
     return $_SESSION['user'];
 }
