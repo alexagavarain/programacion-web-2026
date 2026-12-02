@@ -1,3 +1,12 @@
+import dayjs from "https://cdn.jsdelivr.net/npm/dayjs@1/+esm";
+import "https://cdn.jsdelivr.net/npm/dayjs@1/locale/es/+esm";
+import relativeTime from "https://cdn.jsdelivr.net/npm/dayjs@1/plugin/relativeTime/+esm";
+import calendar from "https://cdn.jsdelivr.net/npm/dayjs@1/plugin/calendar/+esm";
+
+dayjs.extend(relativeTime);
+dayjs.extend(calendar);
+dayjs.locale("es");
+
 
 const tasksPageContainer = document.querySelector(".tasks__content");
 
@@ -162,7 +171,7 @@ export function createTaskCards(tasks) {
     dateIcon.classList.add("task-card__date-icon")
     const taskDate = document.createElement("p")
     taskDate.classList.add("task-card__date");
-    taskDate.textContent = t.dueDate;
+    taskDate.textContent = formatDueDate(t.dueDate, t.dueTime);
 
     taskDateInfo.append(dateIcon);
     taskDateInfo.append(taskDate);
@@ -255,3 +264,20 @@ export function changeTaskStatus(newStatus, taskCard) {
   }
 }
 
+export function formatDueDate(dueDate, dueTime = "") {
+  if (!dueDate) return "Sin fecha";
+
+  const dateTimeStr = dueTime ? `${dueDate} ${dueTime}` : dueDate;
+  const target = dayjs(dateTimeStr);
+
+  if (!target.isValid()) return dueDate;
+
+  return target.calendar(null, {
+    sameDay: dueTime ? "[Hoy,] HH:mm" : "[Hoy]",
+    nextDay: dueTime ? "[Mañana,] HH:mm" : "[Mañana]",
+    nextWeek: dueTime ? "dddd[,] HH:mm" : "dddd",
+    lastDay: dueTime ? "[Ayer,] HH:mm" : "[Ayer]",
+    lastWeek: dueTime ? "[El] dddd [pasado,] HH:mm" : "[El] dddd [pasado]",
+    sameElse: dueTime ? "D [de] MMM[,] HH:mm" : "D [de] MMM",
+  });
+}

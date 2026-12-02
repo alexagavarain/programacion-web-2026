@@ -301,9 +301,34 @@ ul {
   align-items: center;
   justify-content: space-between;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--border-color, #e2e8f0);
+  border-top: 1px solid var(--color-card-border);
   font-size: 0.8rem;
   color: var(--secondary-blue-gray);
+}
+
+/* PROFILE --------------------------------------------------------- */
+
+.profile__content {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-block: 1.5rem;
+}
+
+.profile__form {
+  width: 100%;
+  max-width: 520px;
+  padding: 1.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--color-card-border);
+  box-shadow: 1px 2px 20px var(--color-card-shadow);
+  background-color: transparent;
+}
+
+.profile__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.25rem;
 }
 
 
@@ -380,7 +405,7 @@ ul {
   height: 38px;
   padding: 0 12px;
   background-color: var(--color-background);
-  border: 1px solid var(--light-gray-blue);
+  border: 1px solid var(--color-card-border);
   border-radius: 10px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, padding 0.2s ease;
 
@@ -420,7 +445,7 @@ ul {
   padding: 2px;
   max-height: 220px;
   overflow-y: auto;
-  background-color: var(--surface-card, #ffffff);
+  background-color: var(--color-background);
   border: 1px solid var(--color-card-border, #e2e8f0);
   border-radius: 2px 2px 10px 10px;
   box-shadow: 0 8px 8px rgba(15, 23, 42, 0.12);
@@ -437,7 +462,6 @@ ul {
   border: none;
   border-radius: 7px;
   background: transparent;
-  color: var(--text-primary, #0f172a);
   font-size: 0.82rem;
   cursor: pointer;
   white-space: nowrap;
@@ -869,9 +893,10 @@ ul {
   white-space: nowrap;
 }
 
+/* 
 .task-card__date--overdue {
-  color: red;
-}
+  color: var(--error-red);
+} */
 
 
 .task-card__south-container {

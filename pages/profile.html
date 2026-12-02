@@ -1,26 +1,79 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Perfil</title>
+  <title>UniTasks · Perfil</title>
+  <link rel="icon" type="image/png" href="../assets/img/unitasks-logo.png">
   <link rel="stylesheet" href="../css/style.css">
-  <link rel="canonical" href="index.html">
-  <link rel="icon" href="../assets/icons/unitasks-logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap"
     rel="stylesheet">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
-    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      corePlugins: {
+        preflight: false,
+      }
+    }
+  </script>
 </head>
 
-<body class="layout" id="top">
+<body class="layout" id="top" style="visibility: hidden;">
   <sidebar-component></sidebar-component>
 
-  <h1>Perfil</h1>
+  <div class="page">
+    <header class="page__header">
+      <div class="page__header_left-elements">
+        <h1 class="page__title-box">Perfil</h1>
+        <p class="page__summary">Administra tu información personal y académica</p>
+      </div>
+    </header>
+
+    <main class="profile__content">
+      <form class="form-container profile__form" id="profile-form" method="POST" novalidate>
+        <div class="input-field">
+          <label class="form-label" for="profile-name">Nombre completo</label>
+          <input class="long-form-input" type="text" id="profile-name" name="name" required placeholder="Tu nombre">
+          <span class="field-error" data-error-para="name"></span>
+        </div>
+
+        <div class="input-field">
+          <label class="form-label" for="profile-email">Correo institucional</label>
+          <input class="long-form-input" type="email" id="profile-email" name="email" required
+            placeholder="correo@alu.uabcs.mx">
+          <span class="field-error" data-error-para="email"></span>
+        </div>
+
+        <div class="input-field">
+          <label class="form-label" for="profile-career">Carrera</label>
+          <select class="long-form-input" id="profile-career" name="career" required></select>
+          <span class="field-error" data-error-para="career"></span>
+        </div>
+
+        <div class="input-field">
+          <label class="form-label" for="profile-semester">Semestre</label>
+          <select class="long-form-input" required id="profile-semester" name="semester">
+            <option value="1" selected>1</option>
+            <option value="3">3</option>
+            <option value="5">5</option>
+            <option value="7">7</option>
+            <option value="9">9</option>
+          </select>
+          <span class="field-error" data-error-para="semester"></span>
+        </div>
+
+        <div class="profile__actions">
+          <button class="new-task-button" id="save-profile-btn" type="submit">
+            Guardar cambios
+          </button>
+        </div>
+      </form>
+    </main>
+  </div>
+
   <script type="module" src="../js/pages/profile.js"></script>
 </body>
 

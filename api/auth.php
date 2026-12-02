@@ -18,11 +18,14 @@ function openSession(array $u): array
     login();
     session_regenerate_id(true);
     $_SESSION['user'] = [
-        'id'     => (int) $u['id'],
-        'name' => $u['name'],
-        'last_name' =>$u['last_name'],
-        'email'  => $u['email'],
-        'group_id' => $u['group_id']
+        'id'        => (int) $u['id'],
+        'name'      => $u['name'],
+        'last_name' => $u['last_name'],
+        'email'     => $u['email'],
+        'group_id'  => (int) $u['group_id'],
+        'career_id' => (int) $u['career_id'],
+        'career'    => $u['career'],
+        'semester'  => $u['semester'],
     ];
     return $_SESSION['user'];
 }

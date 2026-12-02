@@ -121,3 +121,9 @@ export async function getCareers() {
   if (!res.ok) throw new Error(res.status);
   return await res.json();
 }
+
+// USUARIOS ----------------------------------------------------------------------------
+
+export async function updateProfile(data) {
+  return data;
+}

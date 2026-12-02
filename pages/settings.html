@@ -4,23 +4,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Configuración</title>
+  <title>UniTasks · Configuración</title>
+  <link rel="icon" type="image/png" href="../assets/img/unitasks-logo.png">
   <link rel="stylesheet" href="../css/style.css">
-  <link rel="canonical" href="index.html">
-  <link rel="icon" href="../assets/icons/unitasks-logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap"
     rel="stylesheet">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
-    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      corePlugins: {
+        preflight: false,
+      }
+    }
+  </script>
 </head>
 
 <body class="layout" id="top">
   <sidebar-component></sidebar-component>
 
-  <h1>Configuración</h1>
+  <div class="page">
+    <header class="page__header">
+      <div class="page__header_left-elements">
+        <h1 class="page__title-box">Configuración</h1>
+        <p class="page__summary">Ajusta tus preferencias</p>
+      </div>
+    </header>
+
+    <main class="setting__content"></main>
+  </div>
+
   <script type="module" src="../js/pages/settings.js"></script>
 </body>
 

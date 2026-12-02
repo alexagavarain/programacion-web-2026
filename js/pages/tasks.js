@@ -152,6 +152,20 @@ async function init() {
     createTasksLayout();
     resetTasks(userTasks);
 
+    //abrir dialog al buscar una tarea en otra pagina
+    const urlParams = new URLSearchParams(window.location.search);
+    const editId = urlParams.get("edit");
+
+    if (editId) {
+      const cleanUrl = `${window.location.pathname}${window.location.hash}`;
+      window.history.replaceState({}, "", cleanUrl);
+
+      const targetTask = userTasks.find((t) => String(t.id) === String(editId));
+      if (targetTask) {
+        taskDialog.setSubjects(userSubjects);
+        taskDialog.openEdit(targetTask);
+      }
+    }
   } catch (error) {
     console.error(error);
     loader.textContent = "No pudimos cargar tu información. Intenta de nuevo.";
