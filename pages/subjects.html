@@ -4,89 +4,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Materias</title>
+  <title>UniTasks · Materias</title>
+  <link rel="icon" type="image/png" href="../assets/img/unitasks-logo.png">
   <link rel="stylesheet" href="../css/style.css">
-  <link rel="canonical" href="index.html">
-  <link rel="icon" href="../assets/icons/unitasks-logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap"
     rel="stylesheet">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
-    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      corePlugins: {
+        preflight: false,
+      }
+    }
+  </script>
 </head>
 
-<body class="layout" id="top">
+<body class="layout" id="top" style="visibility: hidden;">
   <sidebar-component></sidebar-component>
 
-  <div class="tasks">
-    <header class="tasks__header">
-      <div class="tasks__header_left-elements">
-        <h1 class="tasks__title-box">Materias</h1>
-        <p class="tasks__summary"></p>
+  <div class="page">
+    <header class="page__header">
+      <div class="page__header_left-elements">
+        <h1 class="page__title-box">Materias</h1>
+        <p class="page__summary"></p>
       </div>
-      <button class="new-task-button" id="new-task-button" type="button">
+      <button class="new-task-button" style="width:170px;" id="new-subject-button" type="button">
         <img class="new-task-button__icon new-task-button__icon--normal" src="../assets/icons/plus-icon.svg"
-          alt="Ícono nueva tarea" width="12" height="12">
+          alt="Ícono nueva materia" width="12" height="12">
         <img class="new-task-button__icon new-task-button__icon--hover" src="../assets/icons/plus-icon-blue.svg"
-          alt="Ícono nueva tarea" width="12" height="12">
-        Nueva tarea
+          alt="Ícono nueva materia" width="12" height="12">
+        Agregar materia
       </button>
     </header>
 
-    <div class="subjects-menu"></div>
-    <main class="tasks__content"></main>
+    <main class="subjects__content"></main>
   </div>
 
-  <!-- <dialog id="new-task-modal" class="modal">
-    <form class="form-container" id="new-task-form" method="POST" novalidate>
-      <header class="new-task-modal__header">
-        <h2 class="new-task-modal__title">Nueva tarea</h2>
-      </header>
-      <div class="new-task-modal__body">
-        <div class="input-field">
-          <label class="form-label" for="task-title">Título</label>
-          <input class="long-form-input" autofocus required type="text" id="task-title" name="title"
-            placeholder="Título de la tarea">
-          <span class="field-error" data-error-para="title"></span>
-        </div>
-
-        <div class="input-field">
-          <label class="form-label" for="task-description">Descripción</label>
-          <textarea class="long-form-input" required id="task-description" name="description" rows="5" cols="40"
-            placeholder="Escribe una descripción..."></textarea>
-        </div>
-
-        <div class="input-field">
-          <label class="form-label" for="subject-id">Materia</label>
-          <select class="long-form-input" required id="subject-id" name="subjectId">
-          </select>
-        </div>
-
-        <div class="input-field">
-          <label class="form-label" for="task-due-date">Fecha de entrega</label>
-          <input class="long-form-input" required type="date" id="task-due-date" name="due_date">
-          <span class="field-error" data-error-para="due_date"></span>
-        </div>
-
-        <div class="input-field">
-          <label class="form-label" for="task-due-time">Hora de entrega</label>
-          <input class="long-form-input" required type="time" id="task-due-time" name="due_time">
-          <span class="field-error" data-error-para="due_time"></span>
-        </div>
-
-        <div>
-          <button id="cancel-modal-btn" type="reset">Cancelar</button>
-          <button id="save-modal-btn" type="submit">Guardar</button>
-        </div>
-      </div>
-    </form>
-  </dialog> -->
-
-  <footer class="footer">
-    <p>Software desarrollado por UniTasks®</p>
-  </footer>
   <a class="back-to-top" href="#top">↑</a>
   <script type="module" src="../js/pages/subjects.js"></script>
 </body>
