@@ -773,20 +773,7 @@ ul {
   vertical-align: middle;
 }
 
-/* --- Register Form --- */
-.register__body {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.register__main {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  width: 50%;
-}
+/* --- Form --- */
 
 .form__title {
   font-weight: bold;
@@ -844,30 +831,6 @@ ul {
   border-color: var(--error-red);
 }
 
-.register__radio-input {
-  margin-left: 30px;
-}
-
-#register-button {
-  margin-top: 0.7rem;
-  margin-bottom: 1rem;
-  height: 40px;
-  width: 100%;
-  font-size: 1rem;
-  font-weight: 400;
-  background-color: var(--color-primary);
-  color: var(--color-text-on-primary);
-  border-radius: 13px;
-  border: 1px solid transparent;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
-
-  &:hover {
-    background-color: var(--color-background-secondary);
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-    cursor: pointer;
-  }
-}
 
 .field-error {
   color: var(--error-red);
@@ -1085,8 +1048,13 @@ ul {
   font-size: 0.875rem;
   color: var(--secondary-blue-gray);
   padding: 8px 12px;
+  border: none;
   border-radius: 9px;
   transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    cursor: pointer;
+  }
 }
 
 .auth-tabs__item.is-active {

@@ -8,7 +8,9 @@ export const isNameValid = (name) => {
   return /^[a-zA-ZáéíóúÁÉÍÓÚñÑ]+(\s[a-zA-ZáéíóúÁÉÍÓÚñÑ]+)*$/.test(name);
 };
 
-export const isEmailValid = (email) => { return /^[a-zA-Z0-9._%+-]+@alu\.uabcs\.mx$/.test(email); }
+export const isEmailValid = (email) => {
+  return email === 'admin@uabcs.mx' || /^[a-zA-Z0-9._%+-]+@alu\.uabcs\.mx$/.test(email);
+}
 
 export function validateRegister({ name, "last-name": lastName, email, password }) {
   const errors = {};
@@ -26,6 +28,17 @@ export function validateRegister({ name, "last-name": lastName, email, password 
 
   if (isEmpty(password)) errors.password = "Ingresa tu nueva contraseña"
   else if (!hasMinLength(password, 8)) errors.password = "La contraseña debe tener al menos 8 caracteres";
+
+  return errors;
+}
+
+export function validateLogin({ email, password }) {
+  const errors = {};
+
+  if (isEmpty(email)) errors.email = "Ingresa tu correo institucional";
+  else if (!isEmailValid(email)) errors.email = "El correo institucional no es válido";
+
+  if (isEmpty(password)) errors.password = "Ingresa tu contraseña"
 
   return errors;
 }

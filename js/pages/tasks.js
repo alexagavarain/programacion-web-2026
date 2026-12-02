@@ -9,7 +9,7 @@ import {
   changeCheckStatus,
   createTasksLayout,
   createLoadMessage,
-  createEmptyTasksMessage
+  createEmptyTasksMessage,
 } from "../ui/tasks-ui.js";
 
 const subjectsMenu = document.querySelector(".subjects-menu");

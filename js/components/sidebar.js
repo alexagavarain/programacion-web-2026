@@ -1,5 +1,5 @@
 import { save, read, STORAGE_KEYS } from "../services/storage.js";
-import { applyTheme } from "../ui/tasks-ui.js";
+import { applyTheme } from "../ui/global-ui.js";
 
 const isSubpage = window.location.pathname.includes("/pages/");
 const base = isSubpage ? "../" : "";
