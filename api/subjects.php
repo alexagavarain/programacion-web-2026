@@ -1,6 +1,8 @@
 <?php
 require __DIR__ . '/helpers.php';
 require __DIR__ . '/db.php';
+require __DIR__ . '/auth.php';
+
 
 function validateSubject(array $input): array
 {
@@ -26,6 +28,8 @@ try {
     $pdo = connect();
     $method = $_SERVER['REQUEST_METHOD'];
     $id = isset($_GET['id']) ? (int) $_GET['id'] : null;
+    $user = loginAccess();
+    $groupId = isset($user['group_id']) ? (int) $user['group_id'] : -1;
 
     switch ($method) {
         case 'GET':
@@ -40,9 +44,16 @@ try {
                 response($subject);
             }
 
+            if ($groupId === -1) {
+                response(['error' => 'Ingrese un id de grupo'], 400);
+            }
+
             $search = trim($_GET['search'] ?? '');
-            $stmt = $pdo->prepare('SELECT id, name, color, professor, credits, abrev FROM subjects WHERE name LIKE :search ORDER BY id');
-            $stmt->execute(['search' => "%$search%"]);
+            $stmt = $pdo->prepare('SELECT subjects.id, subjects.name, subjects.color, subjects.professor, subjects.credits, subjects.abrev FROM subjects JOIN group_subjects ON group_subjects.subject_id = subjects.id WHERE name LIKE :search AND group_id = :group_id ORDER BY subjects.id');
+            $stmt->execute([
+                'search' => "%$search%",
+                'group_id' => $groupId
+            ]);
 
             response($stmt->fetchAll());
             break;

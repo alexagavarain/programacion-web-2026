@@ -114,6 +114,7 @@ export function createTaskCards(tasks) {
     const taskCard = document.createElement("div");
     taskCard.classList.add("task-card");
     taskCard.dataset.id = t.id;
+    taskCard.classList.toggle("is-completed", !isPending);
 
     const taskColorBar = document.createElement("div");
     taskColorBar.classList.add("task-card__color");
@@ -134,6 +135,7 @@ export function createTaskCards(tasks) {
     const taskTitle = document.createElement("p");
     taskTitle.textContent = t.title;
     taskTitle.classList.add("task-card__title");
+    taskTitle.classList.toggle("is-completed", !isPending);
 
     const editIcon = document.createElement("img");
     editIcon.classList.add("task-card__edit-btn")
@@ -221,24 +223,35 @@ export function createSelectSubjectMenu(subjects) {
 }
 
 const STATUS_CONFIG = {
-  pending: {
+  PENDIENTE: {
     src: "/assets/icons/pending-check-icon.svg",
     alt: "Check desmarcado",
   },
-  completed: {
+  COMPLETADA: {
     src: "/assets/icons/completed-check-icon.svg",
     alt: "Check marcado",
   },
 };
 
-export function changeCheckStatus(currentStatus, checkbox) {
-  const newStatus = currentStatus === "pending" ? "completed" : "pending";
+export function changeTaskStatus(newStatus, taskCard) {
+  const checkbox = taskCard.querySelector(".task-card__check");
+  const title = taskCard.querySelector(".task-card__title");
+  const isCompleted = newStatus === "COMPLETADA";
   const { src, alt } = STATUS_CONFIG[newStatus];
 
-  checkbox.dataset.status = newStatus;
-  checkbox.src = src;
-  checkbox.alt = alt;
+  if (checkbox) {
+    checkbox.dataset.status = newStatus;
+    checkbox.src = src;
+    checkbox.alt = alt;
+  }
 
-  return newStatus;
+  taskCard.classList.toggle("is-completed", isCompleted);
+  title?.classList.toggle("is-completed", isCompleted);
+
+  if (isCompleted) {
+    completedTasksContainer?.append(taskCard);
+  } else {
+    pendingTasksContainer?.append(taskCard);
+  }
 }
 

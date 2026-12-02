@@ -37,7 +37,7 @@ template.innerHTML = `
 
         <div class="input-field">
           <label class="form-label" for="task-description">Descripción</label>
-          <textarea class="long-form-input" required id="task-description" name="description" rows="5" cols="40"
+          <textarea class="long-form-input text-area" required id="task-description" name="description" rows="5" cols="40"
             placeholder="Escribe una descripción..."></textarea>
         </div>
 
@@ -183,7 +183,7 @@ class TaskDialog extends HTMLElement {
     };
 
     //spinner
-    loader(this.saveBtn, true, "Guardando");
+    loader(this.saveBtn, true, "Guardando...");
 
     try {
       const isEditing = this.editingTaskId !== null;
@@ -205,9 +205,10 @@ class TaskDialog extends HTMLElement {
       console.error(error);
       document.activeElement?.blur();
       this.dialog.close();
-      errorAlert('Error', error.message);
+      await errorAlert("Error", error.message);
+      this.dialog.showModal();
     } finally {
-      loader(this.saveBtn, false)
+      loader(this.saveBtn, false);
     }
   }
 
