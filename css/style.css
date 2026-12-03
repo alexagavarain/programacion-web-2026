@@ -1173,6 +1173,7 @@ ul {
 .task-card__title.is-completed,
 .task-card.is-completed .task-card__title {
   text-decoration: line-through;
+  opacity: 0.7;
 }
 
 .task-card__color {
@@ -1195,18 +1196,14 @@ ul {
 }
 
 .task-card__title {
-  display: inline-block;
   flex: 1;
+  min-width: 0;
   margin: 0;
   font-size: 0.9rem;
   font-weight: normal;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-  overflow: hidden
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Buttons keep the 18px icon but get a 24px touch area */
@@ -1973,6 +1970,18 @@ button[type="submit"]:disabled {
 
   .tasks__list {
     grid-template-columns: 1fr;
+  }
+
+  .task-card {
+    height: auto;
+    min-height: 112px;
+  }
+
+  .task-card__check {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    margin: -13px -3px -10px -13px;
   }
 
   .subject-card__action {
