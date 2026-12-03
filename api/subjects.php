@@ -116,6 +116,14 @@ function isPersonalSubject(PDO $pdo, int $subjectId, int $userId): bool
     return (bool) $stmt->fetch();
 }
 
+// A student can see the subjects linked to their group
+function isGroupSubject(PDO $pdo, int $subjectId, int $groupId): bool
+{
+    $stmt = $pdo->prepare('SELECT id FROM group_subjects WHERE subject_id = :subject_id AND group_id = :group_id');
+    $stmt->execute(['subject_id' => $subjectId, 'group_id' => $groupId]);
+    return (bool) $stmt->fetch();
+}
+
 
 try {
     $pdo = connect();
@@ -134,6 +142,11 @@ try {
                 $subject = $stmt->fetch();
 
                 if (!$subject) {
+                    response(['error' => 'Materia no encontrada'], 404);
+                }
+
+                // Another student's subject answers 404, so its data does not leak
+                if (!$isAdmin && !isGroupSubject($pdo, $id, $groupId) && !isPersonalSubject($pdo, $id, $userId)) {
                     response(['error' => 'Materia no encontrada'], 404);
                 }
                 response($subject);

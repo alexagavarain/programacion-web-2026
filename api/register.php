@@ -17,6 +17,9 @@ $career   = trim($d['career'] ?? '');
 $semester = (int) ($d['semester'] ?? 0);
 
 // REQUIRE ADMIN EN CREAR ADMIN
+if (!in_array($role, ['USER', 'ADMIN'], true)) { // exact match, so "admin" in lowercase is rejected
+    response(['error' => 'Rol inválido'], 422);
+}
 if ($role === 'ADMIN') {
     requireAdmin();
 }

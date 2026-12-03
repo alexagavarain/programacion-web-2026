@@ -4,25 +4,41 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/db.php';
 
 $user = loginAccess();
-$userId = $user['id'];
+$userId = (int) $user['id'];
+$groupId = isset($user['group_id']) ? (int) $user['group_id'] : -1;
 
-function validateTask(array $input): array {
-    $title = trim($input['title'] ?? '');
-    $description = trim($input['description'] ?? '');
+// A student can only use the subjects of their group or their personal ones
+function canUseSubject(PDO $pdo, int $subjectId, int $userId, int $groupId): bool
+{
+    $stmt = $pdo->prepare('SELECT id FROM group_subjects WHERE subject_id = :subject_id AND group_id = :group_id');
+    $stmt->execute(['subject_id' => $subjectId, 'group_id' => $groupId]);
+    if ($stmt->fetch()) {
+        return true;
+    }
+
+    $stmt = $pdo->prepare('SELECT id FROM user_subjects WHERE subject_id = :subject_id AND user_id = :user_id');
+    $stmt->execute(['subject_id' => $subjectId, 'user_id' => $userId]);
+    return (bool) $stmt->fetch();
+}
+
+function validateTask(array $input): array
+{
+    $title = trim((string) ($input['title'] ?? ''));
+    $description = trim((string) ($input['description'] ?? ''));
     $subjectId = (int) ($input['subjectId'] ?? 0);
-    $dueDate = trim($input['dueDate'] ?? '');
-    $dueTime = trim($input['dueTime'] ?? '');
+    $dueDate = trim((string) ($input['dueDate'] ?? ''));
+    $dueTime = trim((string) ($input['dueTime'] ?? ''));
     $status = $input['status'] ?? 'PENDIENTE';
 
     if ($title === '') {
         response(['error' => 'El título es obligatorio'], 422);
     }
 
-    if (mb_strlen($title) > 100) {
+    if (mb_strlen($title, 'UTF-8') > 100) {
         response(['error' => 'El título no puede tener más de 100 caracteres'], 422);
     }
 
-    if (mb_strlen($title) < 3) {
+    if (mb_strlen($title, 'UTF-8') < 3) {
         response(['error' => 'El título debe contener al menos 3 letras'], 422);
     }
 
@@ -30,7 +46,7 @@ function validateTask(array $input): array {
         response(['error' => 'Debes seleccionar una materia'], 422);
     }
 
-    if ($description !== '' && mb_strlen($description) > 500) {
+    if ($description !== '' && mb_strlen($description, 'UTF-8') > 500) {
         response(['error' => 'La descripción no puede tener más de 500 caracteres'], 422);
     }
 
@@ -52,7 +68,7 @@ try {
 
     switch ($method) {
         case 'GET':
-            if (isset($_GET['id'])) {
+            if ($id !== null) {
                 $stmt = $pdo->prepare(
                     'SELECT id, user_id AS userId, title, description, subject_id AS subjectId, due_date AS dueDate, due_time AS dueTime, status
                      FROM tasks
@@ -92,11 +108,10 @@ try {
         case 'POST':
             [$title, $description, $subjectId, $dueDate, $dueTime, $status] = validateTask(readJson());
 
-            $stmtSub = $pdo->prepare('SELECT id FROM subjects WHERE id = :id LIMIT 1');
-            $stmtSub->execute([':id' => $subjectId]);
-            if (!$stmtSub->fetch()) {
-                response(['error' => 'La materia seleccionada no existe'], 404);
-}
+            if (!canUseSubject($pdo, $subjectId, $userId, $groupId)) {
+                response(['error' => 'La materia seleccionada no existe o no pertenece a tu cuenta'], 422);
+            }
+
             $stmt = $pdo->prepare(
                 'INSERT INTO tasks (user_id, title, description, subject_id, due_date, due_time, status)
                  VALUES (:userId, :title, :description, :subjectId, :dueDate, :dueTime, :status)'
@@ -130,14 +145,20 @@ try {
 
             [$title, $description, $subjectId, $dueDate, $dueTime, $status] = validateTask(readJson());
 
-            $exists = $pdo->prepare('SELECT id FROM tasks WHERE id = :id AND user_id = :userId');
+            $exists = $pdo->prepare('SELECT id, subject_id FROM tasks WHERE id = :id AND user_id = :userId');
             $exists->execute([
                 'id'     => $id,
                 'userId' => $userId
             ]);
+            $task = $exists->fetch();
 
-            if (!$exists->fetch()) {
+            if (!$task) {
                 response(['error' => 'No se encontró la tarea'], 404);
+            }
+
+            // Keeping the current subject is allowed, even if the student changed group
+            if ($subjectId !== (int) $task['subject_id'] && !canUseSubject($pdo, $subjectId, $userId, $groupId)) {
+                response(['error' => 'La materia seleccionada no existe o no pertenece a tu cuenta'], 422);
             }
 
             $stmt = $pdo->prepare(
@@ -200,9 +221,9 @@ try {
 } catch (PDOException $e) {
     if ($e->getCode() === '23000') {
         response(['error' => 'La materia especificada no es válida o no existe'], 422);
-}
+    }
     if ($e->getCode() === '45000') {
-        response(['error' => 'La fecha de entrega no puede ser anterior a la actual'], 422);
+        response(['error' => $e->errorInfo[2] ?? 'La fecha de entrega no puede ser anterior a la actual'], 422);
     }
     response(['error' => 'Ocurrió un error'], 500);
 }
