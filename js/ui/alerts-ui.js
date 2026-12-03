@@ -1,6 +1,5 @@
 // ALERTS (SWEETALERT2)
-import Swal from "../../node_modules/sweetalert2/dist/sweetalert2.esm.all.js";
-
+import Swal from "https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.esm.all.js";
 
 export function successAlert(message) {
   return Swal.fire({

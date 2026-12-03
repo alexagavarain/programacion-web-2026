@@ -207,11 +207,14 @@ export function createTaskCards(tasks) {
 
 export function createSubjectMenu(subjects) {
   const subjectsMenu = document.querySelector(".subjects-menu");
+  if (!subjectsMenu) return;
+  subjectsMenu.innerHTML = "";
 
   // Boton para mostrar todas las tareas
   const showAllBtn = document.createElement("button");
   showAllBtn.dataset.id = "all";
   showAllBtn.textContent = "Todas";
+  showAllBtn.classList.add("active");
   subjectsMenu.append(showAllBtn);
 
   // Crear botones para las materias

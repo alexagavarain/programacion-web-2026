@@ -76,7 +76,7 @@ try {
                 'SELECT id, user_id AS userId, title, description, subject_id AS subjectId, due_date AS dueDate, due_time AS dueTime, status
                  FROM tasks
                  WHERE user_id = :userId AND title LIKE :search
-                 ORDER BY created DESC'
+                 ORDER BY id DESC'
             );
             $stmt->execute([
                 'userId' => $userId,
