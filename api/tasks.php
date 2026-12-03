@@ -18,11 +18,11 @@ function validateTask(array $input): array {
         response(['error' => 'El título es obligatorio'], 422);
     }
 
-    if (strlen($title) > 100) {
+    if (mb_strlen($title) > 100) {
         response(['error' => 'El título no puede tener más de 100 caracteres'], 422);
     }
 
-    if (strlen($title) < 3) {
+    if (mb_strlen($title) < 3) {
         response(['error' => 'El título debe contener al menos 3 letras'], 422);
     }
 
@@ -30,7 +30,7 @@ function validateTask(array $input): array {
         response(['error' => 'Debes seleccionar una materia'], 422);
     }
 
-    if ($description !== '' && strlen($description) > 500) {
+    if ($description !== '' && mb_strlen($description) > 500) {
         response(['error' => 'La descripción no puede tener más de 500 caracteres'], 422);
     }
 
@@ -72,6 +72,9 @@ try {
             }
 
             $search = trim($_GET['search'] ?? '');
+            $escapedSearch = addcslashes($search, '%_\\');
+            $likeParam = '%' . $escapedSearch . '%';
+
             $stmt = $pdo->prepare(
                 'SELECT id, user_id AS userId, title, description, subject_id AS subjectId, due_date AS dueDate, due_time AS dueTime, status
                  FROM tasks
@@ -80,7 +83,7 @@ try {
             );
             $stmt->execute([
                 'userId' => $userId,
-                'search' => "%$search%"
+                'search' => $likeParam
             ]);
 
             response($stmt->fetchAll());
@@ -89,6 +92,11 @@ try {
         case 'POST':
             [$title, $description, $subjectId, $dueDate, $dueTime, $status] = validateTask(readJson());
 
+            $stmtSub = $pdo->prepare('SELECT id FROM subjects WHERE id = :id LIMIT 1');
+            $stmtSub->execute([':id' => $subjectId]);
+            if (!$stmtSub->fetch()) {
+                response(['error' => 'La materia seleccionada no existe'], 404);
+}
             $stmt = $pdo->prepare(
                 'INSERT INTO tasks (user_id, title, description, subject_id, due_date, due_time, status)
                  VALUES (:userId, :title, :description, :subjectId, :dueDate, :dueTime, :status)'
@@ -190,8 +198,11 @@ try {
             response(['error' => 'Método no permitido'], 405);
     }
 } catch (PDOException $e) {
+    if ($e->getCode() === '23000') {
+        response(['error' => 'La materia especificada no es válida o no existe'], 422);
+}
     if ($e->getCode() === '45000') {
-        response(['error' => $e->errorInfo[2] ?? 'La fecha de entrega no puede ser anterior a la actual'], 422);
+        response(['error' => 'La fecha de entrega no puede ser anterior a la actual'], 422);
     }
     response(['error' => 'Ocurrió un error'], 500);
 }
