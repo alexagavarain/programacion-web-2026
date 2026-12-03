@@ -35,9 +35,16 @@
     <main class="profile__content">
       <form class="form-container profile__form" id="profile-form" method="POST" novalidate>
         <div class="input-field">
-          <label class="form-label" for="profile-name">Nombre completo</label>
+          <label class="form-label" for="profile-name">Nombre(s)</label>
           <input class="long-form-input" type="text" id="profile-name" name="name" required placeholder="Tu nombre">
           <span class="field-error" data-error-para="name"></span>
+        </div>
+
+        <div class="input-field">
+          <label class="form-label" for="profile-last-name">Apellidos</label>
+          <input class="long-form-input" type="text" id="profile-last-name" name="last_name" required
+            placeholder="Tus apellidos">
+          <span class="field-error" data-error-para="last_name"></span>
         </div>
 
         <div class="input-field">
