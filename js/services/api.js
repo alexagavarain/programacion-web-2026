@@ -52,6 +52,55 @@ export async function getGroups() {
   return await res.json();
 }
 
+export async function createGroup(groupData) {
+  const response = await fetch(GROUPS_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(groupData)
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Error al guardar el grupo.");
+  }
+
+  return data;
+}
+
+export async function updateGroup(id, groupData) {
+  const response = await fetch(`${GROUPS_URL}?id=${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(groupData)
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Error al guardar el grupo.");
+  }
+
+  return data;
+}
+
+export async function deleteGroup(id) {
+  const response = await fetch(`${GROUPS_URL}?id=${id}`, {
+    method: "DELETE",
+  });
+
+  if (response.status === 204) {
+    return true;
+  }
+
+  const data = await response.json();
+  throw new Error(data.error || "Error al eliminar el grupo");
+}
+
 // TASKS -----------------------------------------------------------------------------
 
 export async function getTasks() {

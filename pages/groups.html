@@ -4,11 +4,45 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Unitasks · Grupos</title>
+  <title>UniTasks · Grupos</title>
+  <link rel="icon" type="image/png" href="../assets/img/unitasks-logo.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      corePlugins: {
+        preflight: false,
+      }
+    }
+  </script>
 </head>
 
-<body>
+<body class="layout" id="top" style="visibility: hidden;">
+  <sidebar-component></sidebar-component>
 
+  <div class="page">
+    <header class="page__header">
+      <div class="page__header_left-elements">
+        <h1 class="page__title-box">Grupos</h1>
+        <p class="page__summary"></p>
+      </div>
+      <button class="new-task-button" style="width:170px;" id="new-group-button" type="button">
+        <img class="new-task-button__icon new-task-button__icon--normal" src="../assets/icons/plus-icon.svg" alt=""
+          width="12" height="12">
+        Nuevo grupo
+      </button>
+    </header>
+
+    <main class="groups__content"></main>
+  </div>
+
+  <group-dialog></group-dialog>
+
+  <script type="module" src="../js/pages/groups.js"></script>
 </body>
 
 </html>
