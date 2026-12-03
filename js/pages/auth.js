@@ -126,7 +126,12 @@ async function access(action, validator, form) {
     user = await action(formData);
     save(STORAGE_KEYS.user, user);
     form.reset();
-    window.location.href = "pages/tasks.html";
+
+    if (user.role === "ADMIN") {
+      window.location.href = "pages/subjects.html";
+    } else {
+      window.location.href = "pages/tasks.html";
+    }
   } catch (error) {
     let targetField = "password";
 
@@ -144,7 +149,11 @@ async function access(action, validator, form) {
 
 const existingUser = read(STORAGE_KEYS.user);
 if (existingUser?.id) {
-  window.location.replace("pages/tasks.html");
+  if (existingUser?.role === "ADMIN") {
+    window.location.replace("pages/subject.html");
+  } else {
+    window.location.replace("pages/tasks.html");
+  }
 } else {
   switchToLogin();
   await loadCareers();
