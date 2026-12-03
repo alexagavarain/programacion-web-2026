@@ -308,6 +308,7 @@ ul {
   color: var(--color-text-secondary);
 }
 
+
 .subject-card__tags {
   display: flex;
   flex-wrap: wrap;
@@ -397,6 +398,7 @@ ul {
 .career-card__body {
   flex: 1;
   display: flex;
+  overflow: wrap;
   flex-direction: column;
   justify-content: space-between;
   gap: 0.85rem;
@@ -424,6 +426,16 @@ ul {
 .career-card__title {
   font-size: 0.9rem;
   margin: 0.35rem 0 0.2rem;
+}
+
+.career-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-card-border);
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
 }
 
 .career-card__tags {

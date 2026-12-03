@@ -12,124 +12,168 @@ function validateCareer(array $input): array
         response(['error' => 'El nombre de la carrera es obligatorio'], 422);
     }
 
-    if (strlen($name) > 100) {
+    if (mb_strlen($name) > 100) {
         response(['error' => 'El nombre de la carrera no puede tener más de 100 caracteres'], 422);
     }
 
-    if (strlen($abrev) > 10) {
+    if (mb_strlen($abrev) > 10) {
         response(['error' => 'La abreviatura no puede tener más de 10 caracteres'], 422);
     }
 
-    return [$name, $abrev !== '' ? $abrev : null]; 
+    return [$name, $abrev !== '' ? $abrev : null];
 }
 
-
 try {
-  $pdo = connect();
-  $method = $_SERVER['REQUEST_METHOD'];
-  $id = isset($_GET['id']) ? (int) $_GET['id'] : null;
+    $pdo = connect();
+    $method = $_SERVER['REQUEST_METHOD'];
+    $id = isset($_GET['id']) ? (int) $_GET['id'] : null;
 
-  if ($method === 'POST' || $method === 'PUT' || $method === 'DELETE') {
+    if ($method === 'POST' || $method === 'PUT' || $method === 'DELETE') {
         requireAdmin();
     }
 
-  switch($method){
-    case 'GET':
-      if (isset($_GET['id'])) {
-        $stmt = $pdo->prepare(
-            'SELECT id, name, abrev
-              FROM careers
-              WHERE id = :id'
-        );
+    switch ($method) {
+        case 'GET':
+            if (isset($_GET['id'])) {
+                $stmt = $pdo->prepare(
+                    'SELECT careers.id,
+                            careers.name,
+                            careers.abrev,
+                            COUNT(groups.id) AS groups_count
+                     FROM careers
+                     LEFT JOIN groups ON groups.career_id = careers.id
+                     WHERE careers.id = :id
+                     GROUP BY careers.id, careers.name, careers.abrev'
+                );
 
-        $stmt->execute([
-            'id'     => $id,
-        ]);
-        $career = $stmt->fetch();
+                $stmt->execute(['id' => $id]);
+                $career = $stmt->fetch();
 
-        if (!$career) {
-            response(['error' => 'Carrera no encontrada'], 404);
-        }
-        response($career);
-      }
+                if (!$career) {
+                    response(['error' => 'Carrera no encontrada'], 404);
+                }
 
-      $search = trim($_GET['search'] ?? '');
+                $career['id'] = (int) $career['id'];
+                $career['groups_count'] = (int) $career['groups_count'];
+                response($career);
+            }
 
-      if ($search !== '') {
-          $stmt = $pdo->prepare(
-              'SELECT id, name, abrev
-              FROM careers
-              WHERE name LIKE :search
-              ORDER BY id ASC'
-          );
-          $stmt->execute(['search' => "%$search%"]);
-      } else {
-          $stmt = $pdo->query(
-              'SELECT id, name, abrev
-              FROM careers
-              ORDER BY id ASC'
-          );
-      }
+            $search = trim($_GET['search'] ?? '');
 
-      response($stmt->fetchAll());
-      break;
+            if ($search !== '') {
+                $stmt = $pdo->prepare(
+                    'SELECT careers.id,
+                            careers.name,
+                            careers.abrev,
+                            COUNT(groups.id) AS groups_count
+                     FROM careers
+                     LEFT JOIN groups ON groups.career_id = careers.id
+                     WHERE careers.name LIKE :search OR careers.abrev LIKE :search
+                     GROUP BY careers.id, careers.name, careers.abrev
+                     ORDER BY careers.id ASC'
+                );
+                $stmt->execute(['search' => "%$search%"]);
+            } else {
+                $stmt = $pdo->query(
+                    'SELECT careers.id,
+                            careers.name,
+                            careers.abrev,
+                            COUNT(groups.id) AS groups_count
+                     FROM careers
+                     LEFT JOIN groups ON groups.career_id = careers.id
+                     GROUP BY careers.id, careers.name, careers.abrev
+                     ORDER BY careers.id ASC'
+                );
+            }
 
-    case 'POST': 
-      [$name, $abrev] = validateCareer(readJson());
-      $stmt = $pdo->prepare(
-          'INSERT INTO careers (name, abrev)
-          VALUES (:name, :abrev)'
-      );
-      $stmt->execute([
-          'name' => $name,
-          'abrev' => $abrev
-      ]);
+            $careers = array_map(function ($row) {
+                $row['id'] = (int) $row['id'];
+                $row['groups_count'] = (int) $row['groups_count'];
+                return $row;
+            }, $stmt->fetchAll());
 
-      response(['id' => $pdo->lastInsertId(), 'name' => $name, 'abrev' => $abrev], 201);
-      break;
-    case 'PUT':
-      if ($id === null) {
-          response(['error' => 'Ingrese un id'], 400);
-      }
+            response($careers);
+            break;
 
-      [$name, $abrev] = validateCareer(readJson());
+        case 'POST':
+            [$name, $abrev] = validateCareer(readJson());
+            $stmt = $pdo->prepare(
+                'INSERT INTO careers (name, abrev)
+                 VALUES (:name, :abrev)'
+            );
+            $stmt->execute([
+                'name'  => $name,
+                'abrev' => $abrev
+            ]);
 
-      $stmt = $pdo->prepare(
-          'UPDATE careers
-          SET name = :name, abrev = :abrev
-          WHERE id = :id'
-      );
-      $stmt->execute([
-          'id' => $id,
-          'name' => $name,
-          'abrev' => $abrev
-      ]);
+            response([
+                'id'           => (int) $pdo->lastInsertId(),
+                'name'         => $name,
+                'abrev'        => $abrev,
+                'groups_count' => 0
+            ], 201);
+            break;
 
-      if ($stmt->rowCount() === 0) {
-          response(['error' => 'Carrera no encontrada'], 404);
-      }
+        case 'PUT':
+            if ($id === null) {
+                response(['error' => 'Ingrese un id'], 400);
+            }
 
-      response(['id' => $id, 'name' => $name, 'abrev' => $abrev]);
-      break;
-    case 'DELETE':
-      if ($id === null) {
-          response(['error' => 'Ingrese un id'], 400);
-      }
-      $stmt = $pdo->prepare(
-          'DELETE FROM careers
-          WHERE id = :id'
-      );
-      $stmt->execute(['id' => $id]);
-      
-      if ($stmt->rowCount() === 0) {
-          response(['error' => 'Carrera no encontrada'], 404);
-      }
+            [$name, $abrev] = validateCareer(readJson());
 
-      http_response_code(204);
-      exit;      
-    default:
-      response(['error' => 'Método no permitido'], 405);
-  }
+            $check = $pdo->prepare('SELECT id FROM careers WHERE id = :id');
+            $check->execute(['id' => $id]);
+            if (!$check->fetch()) {
+                response(['error' => 'Carrera no encontrada'], 404);
+            }
+
+            $stmt = $pdo->prepare(
+                'UPDATE careers
+                 SET name = :name, abrev = :abrev
+                 WHERE id = :id'
+            );
+            $stmt->execute([
+                'id'    => $id,
+                'name'  => $name,
+                'abrev' => $abrev
+            ]);
+
+            $countStmt = $pdo->prepare('SELECT COUNT(*) FROM groups WHERE career_id = :id');
+            $countStmt->execute(['id' => $id]);
+            $groupsCount = (int) $countStmt->fetchColumn();
+
+            response([
+                'id'           => $id,
+                'name'         => $name,
+                'abrev'        => $abrev,
+                'groups_count' => $groupsCount
+            ]);
+            break;
+
+        case 'DELETE':
+            if ($id === null) {
+                response(['error' => 'Ingrese un id'], 400);
+            }
+
+            $stmt = $pdo->prepare(
+                'DELETE FROM careers
+                 WHERE id = :id'
+            );
+            $stmt->execute(['id' => $id]);
+
+            if ($stmt->rowCount() === 0) {
+                response(['error' => 'Carrera no encontrada'], 404);
+            }
+
+            http_response_code(204);
+            exit;
+
+        default:
+            response(['error' => 'Método no permitido'], 405);
+    }
 } catch (PDOException $e) {
-  response(['error' => 'Ocurrió un error'], 500);
+    if ($e->getCode() === '23000') {
+        response(['error' => 'La carrera ya existe o tiene grupos asociados'], 409);
+    }
+    response(['error' => 'Ocurrió un error'], 500);
 }

@@ -41,7 +41,14 @@ export function createCareersGrid(careers) {
       createElementWithText("p", "career-card__title", career.name),
     );
 
-    body.append(info);
+    const footer = document.createElement("div");
+    footer.className = "career-card__footer";
+
+    footer.append(
+      createElementWithText("span", "", `${career.groups_count} ${career.groups_count === 1 ? "grupo asignado" : "grupos asignados"}`),
+    );
+
+    body.append(info, footer);
     card.append(colorBar, body);
     grid.append(card);
   });
