@@ -150,7 +150,7 @@ async function access(action, validator, form) {
 const existingUser = read(STORAGE_KEYS.user);
 if (existingUser?.id) {
   if (existingUser?.role === "ADMIN") {
-    window.location.replace("pages/subject.html");
+    window.location.replace("pages/subjects.html");
   } else {
     window.location.replace("pages/tasks.html");
   }
