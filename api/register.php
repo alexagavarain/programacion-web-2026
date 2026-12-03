@@ -32,11 +32,13 @@ if (
     response(['error' => 'Datos inválidos'], 422);
 }
 
+$pdo = null;
+
 try {
     $pdo = connect();
     $pdo->beginTransaction();
 
-    //OBTENER ID DE GRUPO
+    // OBTENER ID DE GRUPO
     $stmtGroup = $pdo->prepare(
         'SELECT groups.id, careers.name AS career
          FROM groups
@@ -51,15 +53,15 @@ try {
     ]);
     $foundGroup = $stmtGroup->fetch();
 
-    if ($foundGroup) {
-        $groupId    = (int) $foundGroup['id'];
-        $careerName = $foundGroup['career'];
-    } else {
+    if (!$foundGroup) {
         $pdo->rollBack();
         response(['error' => 'El grupo seleccionado no existe'], 404);
     }
 
-    // INSERT USER
+    $groupId    = (int) $foundGroup['id'];
+    $careerName = $foundGroup['career'];
+
+    // INSERTAR USUARIO
     $stmtUser = $pdo->prepare(
         'INSERT INTO users (name, last_name, email, password, role, group_id) 
          VALUES (:name, :last_name, :email, :hash, :role, :group_id)'
@@ -74,29 +76,37 @@ try {
     ]);
 
     $userId = (int) $pdo->lastInsertId();
+
+    // PREPARAR SESIÓN
+    $sessionData = openSession([
+        'id'        => $userId,
+        'name'      => $name,
+        'last_name' => $lastName,
+        'email'     => $email,
+        'role'      => $role,
+        'group_id'  => $groupId,
+        'career_id' => (int) $career,
+        'career'    => $careerName,
+        'semester'  => $semester
+    ]);
+
+    // CONFIRMAR TRANSACCIÓN
     $pdo->commit();
 
-    // ABRIR SESION
-    response(
-        openSession([
-            'id'        => $userId,
-            'name'      => $name,
-            'last_name' => $lastName,
-            'email'     => $email,
-            'role'      => $role,
-            'group_id'  => $groupId,
-            'career_id' => (int) $career,
-            'career'    => $careerName,
-            'semester'  => $semester
-        ]),
-        201
-    );
+    response($sessionData, 201);
+
 } catch (PDOException $e) {
-    if ($pdo->inTransaction()) {
+    if ($pdo instanceof PDO && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
     if ($e->getCode() === '23000') {
         response(['error' => 'Ese correo ya está registrado'], 409);
     }
     response(['error' => 'No pudimos crear tu cuenta. Intenta de nuevo en unos minutos.'], 500);
+
+} catch (Throwable $e) {
+    if ($pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    response(['error' => 'Error interno al procesar el registro.'], 500);
 }

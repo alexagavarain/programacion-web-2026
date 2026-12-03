@@ -1,5 +1,10 @@
 <?php
 require_once __DIR__ . '/auth.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    response(['error' => 'Método no permitido'], 405);
+}
+
 login();
 $_SESSION = [];
 if (ini_get('session.use_cookies')) {

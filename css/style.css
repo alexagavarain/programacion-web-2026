@@ -1328,6 +1328,8 @@ ul {
   height: 100%;
 }
 
+/* Task details */
+
 /* --- Page Header --- */
 .page-header {
   display: flex;
@@ -1470,6 +1472,19 @@ ul {
   color: inherit;
   font-size: 1.5rem;
   margin-left: 31%;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: background-color 0.4s ease;
+}
+
+.task-details__close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1.5rem;
+  margin-left: 24%;
   line-height: 1;
   cursor: pointer;
   padding: 2px 6px;
