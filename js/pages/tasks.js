@@ -8,7 +8,6 @@ import {
   createTaskCards,
   createSubjectMenu,
   emptyTasksContainers,
-  changeTaskStatus,
   createTasksLayout,
   createLoadMessage,
   createEmptyTasksMessage,
@@ -65,11 +64,13 @@ tasksPageContainer.addEventListener("click", async (e) => {
       });
 
       task.status = updatedTask.status ?? newStatus;
-      changeTaskStatus(task.status, taskCard);
+      sortTasksByDateAsc(userTasks);
+      renderCurrentView();
 
-      const visibleTasks = getFilteredTasks();
-      countTasks(visibleTasks);
-      updateTasksCount(pendingCount, completedCount);
+      const movedCheckBtn = tasksPageContainer.querySelector(
+        `.task-card[data-id="${task.id}"] .task-card__check`
+      );
+      movedCheckBtn?.focus();
     } catch (error) {
       console.error("Error al actualizar el estado:", error);
       errorAlert("No se pudo actualizar la tarea", error.message);
@@ -114,7 +115,7 @@ document.addEventListener("task:saved", (e) => {
     userTasks.unshift(enrichedTask);
   }
 
-  sortTasksByIdDesc(userTasks);
+  sortTasksByDateAsc(userTasks);
   renderCurrentView();
 });
 
@@ -122,6 +123,7 @@ document.addEventListener("task:saved", (e) => {
 document.addEventListener("task:deleted", (e) => {
   const deletedId = e.detail.id;
   userTasks = userTasks.filter((t) => String(t.id) !== String(deletedId));
+  sortTasksByDateAsc(userTasks);
   renderCurrentView();
 });
 
@@ -146,7 +148,7 @@ async function init() {
       subject: userSubjects.find((s) => String(s.id) === String(task.subjectId)),
     }));
 
-    sortTasksByIdDesc(userTasks);
+    sortTasksByDateAsc(userTasks);
     loader.remove();
 
     if (!subjects.length) {
@@ -177,8 +179,19 @@ async function init() {
   }
 }
 
-function sortTasksByIdDesc(tasks) {
-  tasks.sort((a, b) => Number(b.id) - Number(a.id));
+function getTaskTimestamp(task) {
+  if (!task.dueDate) return 0;
+  const time = task.dueTime || "00:00:00";
+  const parsed = Date.parse(`${task.dueDate}T${time}`);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function sortTasksByDateAsc(tasks) {
+  tasks.sort((a, b) => {
+    const diff = getTaskTimestamp(a) - getTaskTimestamp(b);
+    if (diff !== 0) return diff;
+    return Number(a.id) - Number(b.id);
+  });
 }
 
 function getFilteredTasks() {
