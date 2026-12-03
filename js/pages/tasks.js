@@ -1,5 +1,6 @@
 import "../components/sidebar.js";
 import "../components/task-dialog.js";
+import "../components/tasks-details.js";
 import { requireAuth } from "../services/auth-guard.js";
 import { getTasks, getSubjects, updateTask } from "../services/api.js";
 import {
@@ -18,6 +19,7 @@ const subjectsMenu = document.querySelector(".subjects-menu");
 const tasksPageContainer = document.querySelector(".tasks__content");
 const newTaskBtn = document.getElementById("new-task-button");
 const taskDialog = document.querySelector("task-dialog");
+const taskDetails = document.querySelector("task-details");
 
 subjectsMenu.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
@@ -51,11 +53,11 @@ tasksPageContainer.addEventListener("click", async (e) => {
   const task = userTasks.find((t) => String(t.id) === String(taskId));
   if (!task) return;
 
+  //Click en checkbox
   const checkbox = e.target.closest(".task-card__check");
   if (checkbox) {
     e.stopPropagation();
 
-    console.log("click");
     const newStatus = task.status === "PENDIENTE" ? "COMPLETADA" : "PENDIENTE";
 
     try {
@@ -75,12 +77,24 @@ tasksPageContainer.addEventListener("click", async (e) => {
     return;
   }
 
+  // Clic en  editar
   const editTaskBtn = e.target.closest(".task-card__edit-btn");
   if (editTaskBtn) {
     e.stopPropagation();
     taskDialog.setSubjects(userSubjects);
     taskDialog.openEdit(task);
+    return;
   }
+
+  // Clic en card
+  const subject = userSubjects.find((s) => String(s.id) === String(task.subjectId));
+  taskDetails.open(task, subject);
+});
+
+//Conectar editar entre details y dialog
+document.addEventListener("task:edit-request", (e) => {
+  taskDialog.setSubjects(userSubjects);
+  taskDialog.openEdit(e.detail.task);
 });
 
 document.addEventListener("task:saved", (e) => {
@@ -103,12 +117,14 @@ document.addEventListener("task:saved", (e) => {
   resetTasks(userTasks);
 });
 
+// Informar al DOM de que se elimino una tarea
 document.addEventListener("task:deleted", (e) => {
   const deletedId = e.detail.id;
   userTasks = userTasks.filter((t) => String(t.id) !== String(deletedId));
   createTasksLayout();
   resetTasks(userTasks);
 });
+
 
 let userTasks = [];
 let userSubjects = [];
