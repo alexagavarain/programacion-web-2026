@@ -21,23 +21,21 @@ const newTaskBtn = document.getElementById("new-task-button");
 const taskDialog = document.querySelector("task-dialog");
 const taskDetails = document.querySelector("task-details");
 
+let userTasks = [];
+let userSubjects = [];
+let pendingCount = 0;
+let completedCount = 0;
+let selectedSubjectId = "all";
+
 subjectsMenu.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
 
-  const subjectId = btn.dataset.id;
+  subjectsMenu.querySelector("button.active")?.classList.remove("active");
+  btn.classList.add("active");
 
-  if (subjectId === "all") {
-    if (!userTasks.length) {
-      updateTasksCount(0, 0);
-      return createEmptyTasksMessage();
-    }
-
-    createTasksLayout();
-    resetTasks(userTasks);
-  } else {
-    filterTasksBySubject(subjectId);
-  }
+  selectedSubjectId = btn.dataset.id;
+  renderCurrentView();
 });
 
 newTaskBtn.addEventListener("click", () => {
@@ -53,7 +51,7 @@ tasksPageContainer.addEventListener("click", async (e) => {
   const task = userTasks.find((t) => String(t.id) === String(taskId));
   if (!task) return;
 
-  //Click en checkbox
+  // Click en checkbox
   const checkbox = e.target.closest(".task-card__check");
   if (checkbox) {
     e.stopPropagation();
@@ -68,7 +66,9 @@ tasksPageContainer.addEventListener("click", async (e) => {
 
       task.status = updatedTask.status ?? newStatus;
       changeTaskStatus(task.status, taskCard);
-      countTasks(userTasks);
+
+      const visibleTasks = getFilteredTasks();
+      countTasks(visibleTasks);
       updateTasksCount(pendingCount, completedCount);
     } catch (error) {
       console.error("Error al actualizar el estado:", error);
@@ -77,7 +77,7 @@ tasksPageContainer.addEventListener("click", async (e) => {
     return;
   }
 
-  // Clic en  editar
+  // Clic en editar
   const editTaskBtn = e.target.closest(".task-card__edit-btn");
   if (editTaskBtn) {
     e.stopPropagation();
@@ -91,12 +91,13 @@ tasksPageContainer.addEventListener("click", async (e) => {
   taskDetails.open(task, subject);
 });
 
-//Conectar editar entre details y dialog
+// Conectar editar entre details y dialog
 document.addEventListener("task:edit-request", (e) => {
   taskDialog.setSubjects(userSubjects);
   taskDialog.openEdit(e.detail.task);
 });
 
+// Actualizar la lista de tareas
 document.addEventListener("task:saved", (e) => {
   const { task, isEditing } = e.detail;
 
@@ -110,26 +111,19 @@ document.addEventListener("task:saved", (e) => {
     const index = userTasks.findIndex((t) => String(t.id) === String(task.id));
     if (index !== -1) userTasks[index] = enrichedTask;
   } else {
-    userTasks.push(enrichedTask);
+    userTasks.unshift(enrichedTask);
   }
 
-  createTasksLayout();
-  resetTasks(userTasks);
+  sortTasksByIdDesc(userTasks);
+  renderCurrentView();
 });
 
-// Informar al DOM de que se elimino una tarea
+// Informar al DOM de que se eliminó una tarea
 document.addEventListener("task:deleted", (e) => {
   const deletedId = e.detail.id;
   userTasks = userTasks.filter((t) => String(t.id) !== String(deletedId));
-  createTasksLayout();
-  resetTasks(userTasks);
+  renderCurrentView();
 });
-
-
-let userTasks = [];
-let userSubjects = [];
-let pendingCount = 0;
-let completedCount = 0;
 
 async function init() {
   const user = await requireAuth();
@@ -152,6 +146,7 @@ async function init() {
       subject: userSubjects.find((s) => String(s.id) === String(task.subjectId)),
     }));
 
+    sortTasksByIdDesc(userTasks);
     loader.remove();
 
     if (!subjects.length) {
@@ -160,17 +155,9 @@ async function init() {
     }
 
     createSubjectMenu(userSubjects);
+    renderCurrentView();
 
-    if (!userTasks.length || !userSubjects.length) {
-      updateTasksCount(0, 0);
-      createEmptyTasksMessage();
-      return;
-    }
-
-    createTasksLayout();
-    resetTasks(userTasks);
-
-    //abrir dialog al buscar una tarea en otra pagina
+    // Abrir dialog al buscar una tarea en otra página
     const urlParams = new URLSearchParams(window.location.search);
     const editId = urlParams.get("edit");
 
@@ -190,6 +177,30 @@ async function init() {
   }
 }
 
+function sortTasksByIdDesc(tasks) {
+  tasks.sort((a, b) => Number(b.id) - Number(a.id));
+}
+
+function getFilteredTasks() {
+  if (selectedSubjectId === "all") return userTasks;
+  return userTasks.filter(
+    (t) => String(t.subject?.id) === String(selectedSubjectId)
+  );
+}
+
+function renderCurrentView() {
+  const tasksToShow = getFilteredTasks();
+
+  if (!tasksToShow.length) {
+    updateTasksCount(0, 0);
+    createEmptyTasksMessage();
+    return;
+  }
+
+  createTasksLayout();
+  resetTasks(tasksToShow);
+}
+
 function resetTasks(tasks) {
   emptyTasksContainers();
   createTaskCards(tasks);
@@ -203,20 +214,6 @@ function countTasks(tasks) {
   tasks?.forEach((t) =>
     t.status === "PENDIENTE" ? pendingCount++ : completedCount++
   );
-}
-
-function filterTasksBySubject(subjectId) {
-  const subjectTasks = userTasks.filter(
-    (t) => String(t.subject?.id) === String(subjectId)
-  );
-
-  if (!subjectTasks.length) {
-    updateTasksCount(0, 0);
-    return createEmptyTasksMessage();
-  }
-
-  createTasksLayout();
-  resetTasks(subjectTasks);
 }
 
 await init();

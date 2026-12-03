@@ -117,8 +117,9 @@
   color: color-mix(in srgb, var(--subject-color, #9ca3af) 15%, white);
 }
 
-.dark .subjects-menu button:hover {
-  background-color: color-mix(in srgb, var(--subject-color, #9ca3af) 15%, white);
+.dark .subjects-menu button:hover,
+.dark .subjects-menu button.active {
+  background-color: color-mix(in srgb, var(--subject-color, #9ca3af) 40%, white);
   color: color-mix(in srgb, var(--subject-color, var(--primary-blue)) 65%, black);
 }
 
@@ -1139,6 +1140,12 @@ ul {
   }
 }
 
+.subjects-menu button:hover,
+.subjects-menu button.active {
+  background-color: var(--subject-color, var(--primary-blue));
+  color: #ffffff;
+}
+
 .no-tasks-msg {
   align-self: center;
   text-align: center;
@@ -1642,6 +1649,10 @@ ul {
   }
 }
 
+#save-profile-btn {
+  width: 170px;
+}
+
 /* ================================================
    LOGIN VIEW
    ================================================ */
@@ -2019,10 +2030,6 @@ button[type="submit"]:disabled {
     width: 44px;
     height: 44px;
     margin: -15px -15px 0 0;
-  }
-
-  .subjects-menu button {
-    min-height: 44px;
   }
 
   .new-task-button {
