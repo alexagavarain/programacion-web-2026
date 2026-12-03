@@ -1,4 +1,5 @@
 @host = http://localhost:8000
+# Contraseña del admin para probar los grupos: escríbela solo en tu copia y bórrala antes de hacer commit
 @adminPassword =
 
 ### Listar todas las tareas
