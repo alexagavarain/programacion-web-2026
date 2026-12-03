@@ -16,11 +16,11 @@ function validateSubject(array $input): array
         response(['error' => 'El nombre de la materia es obligatorio'], 422);
     }
 
-    if (strlen($name) > 50) {
+    if (mb_strlen($name) > 50) {
         response(['error' => 'El nombre de la materia no puede tener más de 50 caracteres'], 422);
     }
 
-    if (strlen($color) > 10) {
+    if (mb_strlen($color) > 10) {
         response(['error' => 'El color no puede tener más de 10 caracteres'], 422);
     }
 
@@ -29,11 +29,11 @@ function validateSubject(array $input): array
         response(['error' => 'Elige uno de los colores de la lista'], 422);
     }
 
-    if (strlen($abrev) > 10) {
+    if (mb_strlen($abrev) > 10) {
         response(['error' => 'La abreviatura no puede tener más de 10 caracteres'], 422);
     }
 
-    if (strlen($professor) > 50) {
+    if (mb_strlen($professor) > 50) {
         response(['error' => 'El nombre del profesor no puede tener más de 50 caracteres'], 422);
     }
 
@@ -153,6 +153,8 @@ try {
             }
 
             $search = trim($_GET['search'] ?? '');
+            $escapedSearch = addcslashes($search, '%_\\');
+            $searchPattern = "%$escapedSearch%";
 
             // ADMIN: every subject of the plan (not the personal ones) with its groups
             if ($isAdmin) {
@@ -164,7 +166,7 @@ try {
                      WHERE subjects.name LIKE :search AND user_subjects.id IS NULL
                      ORDER BY subjects.id'
                 );
-                $stmt->execute(['search' => "%$search%"]);
+                $stmt->execute(['search' => $searchPattern]);
                 $groups = subjectGroups($pdo);
                 $subjects = [];
                 foreach ($stmt->fetchAll() as $subject) {
@@ -185,7 +187,7 @@ try {
                  ORDER BY subjects.id'
             );
             $stmt->execute([
-                'search'   => "%$search%",
+                'search'   => $searchPattern,
                 'group_id' => $groupId
             ]);
             $subjects = [];
@@ -202,7 +204,7 @@ try {
                  ORDER BY subjects.id'
             );
             $stmt->execute([
-                'search'  => "%$search%",
+                'search'  => $searchPattern,
                 'user_id' => $userId
             ]);
             foreach ($stmt->fetchAll() as $subject) {
@@ -306,6 +308,12 @@ try {
         case 'DELETE':
             if ($id === null) {
                 response(['error' => 'Ingrese un id'], 400);
+            }
+
+            $exists = $pdo->prepare('SELECT id FROM subjects WHERE id = :id');
+            $exists->execute(['id' => $id]);
+            if (!$exists->fetch()) {
+                response(['error' => 'No se encontró la materia'], 404);
             }
 
             if (!$isAdmin && !isPersonalSubject($pdo, $id, $userId)) {

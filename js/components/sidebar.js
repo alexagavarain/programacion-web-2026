@@ -6,6 +6,7 @@ import { confirmAlert } from "../ui/alerts-ui.js";
 const isSubpage = window.location.pathname.includes("/pages/");
 const base = isSubpage ? "../" : "";
 const currentPath = window.location.pathname;
+const isAdmin = read(STORAGE_KEYS.user)?.role === "ADMIN";
 
 const userNavItems = [
   {
@@ -67,7 +68,7 @@ const adminNavItems = [
   }
 ];
 
-const navItems = read(STORAGE_KEYS.user)?.role === "ADMIN" ? adminNavItems : userNavItems;
+const navItems = isAdmin ? adminNavItems : userNavItems;
 
 const linksHtml = navItems.map(({ href, match, title, icon }) => {
   const isActive = match.some((path) => currentPath.endsWith(path));
@@ -85,6 +86,25 @@ const linksHtml = navItems.map(({ href, match, title, icon }) => {
       </a>
     </li>`;
 }).join("");
+
+const searchBarHtml = isAdmin
+  ? ""
+  : `
+      <div class="sidebar-search" id="sidebar-search">
+        <svg class="sidebar-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          type="search"
+          id="sidebar-search-input"
+          class="sidebar-search__input"
+          placeholder="Buscar tarea..."
+          autocomplete="off"
+        />
+        <ul class="sidebar-search__results" hidden></ul>
+      </div>`;
 
 const template = document.createElement("template");
 template.innerHTML = `
@@ -104,21 +124,7 @@ template.innerHTML = `
     </header>
 
     <aside class="sidebar__body">
-      <div class="sidebar-search" id="sidebar-search">
-        <svg class="sidebar-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="8"></circle>
-          <path d="m21 21-4.3-4.3"></path>
-        </svg>
-        <input
-          type="search"
-          id="sidebar-search-input"
-          class="sidebar-search__input"
-          placeholder="Buscar tarea..."
-          autocomplete="off"
-        />
-        <ul class="sidebar-search__results" hidden></ul>
-      </div>
+      ${searchBarHtml}
 
       <nav class="sidebar__nav" aria-label="Navegación principal">
         <ul class="sidebar__navbar">${linksHtml}</ul>
@@ -170,12 +176,12 @@ class Sidebar extends HTMLElement {
 
     this.appendChild(template.content.cloneNode(true));
 
-    const menuButton = document.querySelector("#menu-button");
-    const sidebarBody = document.querySelector(".sidebar__body");
-    const themeButton = document.querySelector("#theme-button");
+    const menuButton = this.querySelector("#menu-button");
+    const sidebarBody = this.querySelector(".sidebar__body");
+    const themeButton = this.querySelector("#theme-button");
     const searchContainer = this.querySelector("#sidebar-search");
     const searchInput = this.querySelector("#sidebar-search-input");
-    const logoutBtn = this.querySelector('#logout-btn');
+    const logoutBtn = this.querySelector("#logout-btn");
     const isDesktop = () => window.innerWidth >= 768;
 
     this.searchInput = searchInput;
@@ -216,90 +222,95 @@ class Sidebar extends HTMLElement {
       }
     });
 
-    // SEARCH TASK
-    searchInput.addEventListener("input", () => {
-      //ocultar resultados despues de un tiempo
-      clearTimeout(debounceTimer);
-      const query = searchInput.value.trim();
-
-      if (!query) {
-        this.hideSearchResults();
-        return;
-      }
-
-      debounceTimer = setTimeout(() => this.searchATask(query), 250);
-    });
-
-    searchInput.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        event.preventDefault();
+    // SEARCH TASK (solo cuando existe la barra de búsqueda)
+    if (searchInput && this.resultsList) {
+      searchInput.addEventListener("input", () => {
         clearTimeout(debounceTimer);
         const query = searchInput.value.trim();
-        if (query) {
-          this.searchATask(query);
+
+        if (!query) {
+          this.hideSearchResults();
+          return;
         }
-      }
-    });
 
-    //MOSTRAR RESULTADOS
-    this.resultsList.addEventListener("click", async (e) => {
-      const itemBtn = e.target.closest(".sidebar-search__item");
-      if (!itemBtn) return;
+        debounceTimer = setTimeout(() => this.searchATask(query), 250);
+      });
 
-      const taskId = itemBtn.dataset.id;
-      const selectedTask = this.currentMatches.find(
-        (t) => String(t.id) === String(taskId)
-      );
-      if (!selectedTask) return;
-
-      this.hideSearchResults();
-      this.searchInput.value = "";
-
-      //abrir detalles de la tarea seleccionada
-      const taskDetails = document.querySelector("task-details");
-      if (taskDetails) {
-        if (!this.subjects) {
-          this.subjects = await getSubjects();
+      searchInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          clearTimeout(debounceTimer);
+          const query = searchInput.value.trim();
+          if (query) {
+            this.searchATask(query);
+          }
         }
-        const subject = this.subjects.find(
-          (s) => String(s.id) === String(selectedTask.subjectId)
+      });
+
+      // MOSTRAR RESULTADOS
+      this.resultsList.addEventListener("click", async (e) => {
+        const itemBtn = e.target.closest(".sidebar-search__item");
+        if (!itemBtn) return;
+
+        const taskId = itemBtn.dataset.id;
+        const selectedTask = this.currentMatches.find(
+          (t) => String(t.id) === String(taskId)
         );
-        taskDetails.open(selectedTask, subject);
-      } else {
-        window.location.href = `${base}pages/tasks.html?edit=${selectedTask.id}`;
-      }
-    });
+        if (!selectedTask) return;
 
-    document.addEventListener("click", (e) => {
-      if (!this.contains(e.target)) {
         this.hideSearchResults();
-      }
-    });
+        this.searchInput.value = "";
 
-    // OPEN SIDEBAR AT SEARCH
-    searchContainer?.addEventListener("click", () => {
-      if (isDesktop() && sidebarBody.classList.contains("sidebar__body--open")) {
-        animateLayout();
-        sidebarBody.classList.remove("sidebar__body--open");
-        updateMenuExpanded();
-        save(STORAGE_KEYS.sidebarCollapsed, false);
-        searchInput?.focus();
-      }
-    });
+        // abrir detalles de la tarea seleccionada
+        const taskDetails = document.querySelector("task-details");
+        if (taskDetails) {
+          if (!this.subjects) {
+            this.subjects = await getSubjects();
+          }
+          const subject = this.subjects.find(
+            (s) => String(s.id) === String(selectedTask.subjectId)
+          );
+
+          if (!isDesktop()) {
+            sidebarBody.classList.remove("sidebar__body--open");
+            updateMenuExpanded();
+          }
+          taskDetails.open(selectedTask, subject);
+        } else {
+          window.location.href = `${base}pages/tasks.html?edit=${selectedTask.id}`;
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!this.contains(e.target)) {
+          this.hideSearchResults();
+        }
+      });
+
+      // OPEN SIDEBAR AT SEARCH
+      searchContainer?.addEventListener("click", () => {
+        if (isDesktop() && sidebarBody.classList.contains("sidebar__body--open")) {
+          animateLayout();
+          sidebarBody.classList.remove("sidebar__body--open");
+          updateMenuExpanded();
+          save(STORAGE_KEYS.sidebarCollapsed, false);
+          searchInput.focus();
+        }
+      });
+    }
 
     // LIGHT/DARK MODE
-    let theme = read(STORAGE_KEYS.theme, "light"); // the first visit uses light
-    if (theme !== "light" && theme !== "dark") theme = "light"; // ignores an unexpected saved value
+    let theme = read(STORAGE_KEYS.theme, "light");
+    if (theme !== "light" && theme !== "dark") theme = "light";
     applyTheme(theme);
 
     themeButton.addEventListener("click", () => {
-      // reads the current theme from the page because the settings page can also change it
       theme = document.body.classList.contains("dark") ? "light" : "dark";
       applyTheme(theme);
       save(STORAGE_KEYS.theme, theme);
     });
 
-    logoutBtn.addEventListener('click', (e) => {
+    logoutBtn.addEventListener("click", (e) => {
       e.preventDefault();
       handleLogout();
     });
@@ -326,6 +337,8 @@ class Sidebar extends HTMLElement {
   }
 
   async searchATask(search) {
+    if (!this.resultsList) return;
+
     try {
       const matches = await searchTask(search);
 
@@ -360,6 +373,7 @@ class Sidebar extends HTMLElement {
   }
 
   hideSearchResults() {
+    if (!this.resultsList) return;
     this.resultsList.hidden = true;
     this.resultsList.innerHTML = "";
   }

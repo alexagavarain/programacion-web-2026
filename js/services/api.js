@@ -110,7 +110,7 @@ export async function getTasks() {
 }
 
 export async function searchTask(search) {
-  const res = await fetch(`${TASKS_URL}?search=${search}`);
+  const res = await fetch(`${TASKS_URL}?search=${encodeURIComponent(search.trim())}`);
   if (!res.ok) throw new Error(res.status);
   return await res.json();
 }
