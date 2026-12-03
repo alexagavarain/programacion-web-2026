@@ -118,9 +118,14 @@ function createCardActions(subject) {
 }
 
 export function createEmptySubjectsMessage(message = "Aún no tienes materias registradas.") {
-  subjectsContainer.innerHTML = `
-    <div class="empty-state">
-      <p>${message}</p>
-    </div>
-  `;
+  subjectsContainer.innerHTML = ""
+  const container = document.createElement("div");
+  container.classList.add("empty-container");
+
+  const msg = document.createElement("p");
+  msg.textContent = "No tienes materias asignadas.";
+  msg.classList.add("load-msg");
+
+  container.append(msg);
+  subjectsContainer.append(container);
 }
