@@ -25,27 +25,30 @@ let isAdmin = false;
 async function loadCareers() {
   try {
     careers = await getCareers();
-    console.table(careers);
   } catch (error) {
-    console.error(error);
+    console.error("Error al cargar carreras:", error);
   }
 }
 
 function fillProfileForm(user) {
   profileForm.name.value = user.name || "";
+
   if (profileForm.last_name) {
     profileForm.last_name.value = user.last_name || "";
   }
+
   profileForm.email.value = user.email || "";
 
-  createSelectCareerMenu(careers, careerSelect);
+  if (!isAdmin) {
+    createSelectCareerMenu(careers, careerSelect);
 
-  if (user.career_id != null) {
-    careerSelect.value = String(user.career_id);
-  }
+    if (user.career_id != null) {
+      careerSelect.value = String(user.career_id);
+    }
 
-  if (user.semester != null) {
-    profileForm.semester.value = String(user.semester);
+    if (profileForm.semester && user.semester != null) {
+      profileForm.semester.value = String(user.semester);
+    }
   }
 }
 
@@ -60,10 +63,8 @@ profileForm.addEventListener("submit", async (e) => {
   resetErrors(profileForm);
 
   const formData = Object.fromEntries(new FormData(profileForm));
-  const name = formData.name.trim();
-  const email = formData.email.trim();
-
   const errors = validateProfile(formData, isAdmin);
+
   if (Object.keys(errors).length > 0) {
     Object.entries(errors).forEach(([fieldName, message]) => {
       showError(profileForm, fieldName, message);
@@ -71,12 +72,17 @@ profileForm.addEventListener("submit", async (e) => {
     return;
   }
 
-
+  // Solo incluimos career y semester si no es ADMIN
   const payload = {
-    name,
-    email,
-    career: formData.career,
-    semester: formData.semester.trim(),
+    name: formData.name.trim(),
+    last_name: formData.last_name ? formData.last_name.trim() : "",
+    email: formData.email.trim(),
+    ...(isAdmin
+      ? {}
+      : {
+        career: formData.career,
+        semester: formData.semester ? formData.semester.trim() : "",
+      }),
   };
 
   loader(saveBtn, true, "Guardando...");
@@ -101,18 +107,24 @@ async function init() {
   currentUser = user;
   isAdmin = user.role === "ADMIN";
 
-  // The admin has no group and does not use a student email, so those fields are hidden
   if (isAdmin) {
     careerField.hidden = true;
     semesterField.hidden = true;
     emailHint.hidden = true;
-    // Without this, a screen reader would still read the hidden hint
-    profileForm.email.setAttribute("aria-describedby", "");
+
+    careerSelect.required = false;
+    profileForm.semester.required = false;
+
+    const emailLabel = document.querySelector('label[for="profile-email"]');
+    if (emailLabel) emailLabel.textContent = "Correo electrónico";
+    profileForm.email.placeholder = "admin@uabcs.mx";
+    profileForm.email.removeAttribute("aria-describedby");
+  } else {
+    await loadCareers();
   }
 
-  document.body.style.visibility = "visible";
-  await loadCareers();
   fillProfileForm(currentUser);
+  document.body.style.visibility = "visible";
 }
 
 await init();

@@ -1464,6 +1464,7 @@ ul {
   border-radius: 20px;
   width: max(35%, 330px);
   background-color: transparent;
+  scrollbar-width: none;
 }
 
 
@@ -1523,6 +1524,10 @@ ul {
 
 .task-modal__south .input-field {
   min-width: 0;
+}
+
+#subject-modal {
+  scrollbar-width: none;
 }
 
 .subject-modal__color {

@@ -10,6 +10,7 @@ $user = loginAccess();
 
 $d        = readJson();
 $name     = trim($d['name'] ?? '');
+$lastName = trim($d['last_name'] ?? '');
 $email    = trim($d['email'] ?? '');
 $career   = (int) ($d['career'] ?? 0);
 $semester = (int) ($d['semester'] ?? 0);
@@ -55,11 +56,12 @@ try {
 
     $stmtUser = $pdo->prepare(
         'UPDATE users
-         SET name = :name, email = :email, group_id = :group_id
+         SET name = :name, last_name = :last_name, email = :email, group_id = :group_id
          WHERE id = :id'
     );
     $stmtUser->execute([
         'name'     => $name,
+        'last_name' => $lastName,
         'email'    => $email,
         'group_id' => $groupId,
         'id'       => (int) $user['id']

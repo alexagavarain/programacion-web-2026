@@ -56,12 +56,16 @@ export function validateTask({ title, subjectId, due_date }) {
   return errors;
 }
 
-export function validateProfile({ name, email, career, semester }, isAdmin = false) {
+export function validateProfile({ name, "last_name": lastName, email, career, semester }, isAdmin = false) {
   const errors = {};
 
   if (isEmpty(name)) errors.name = "Ingresa tu nombre";
   else if (!hasMinLength(name, 3)) errors.name = "El nombre debe contener mínimo 3 letras";
   else if (!isNameValid(name.trim())) errors.name = "Este campo no acepta caracteres numéricos ni especiales";
+
+  if (isEmpty(lastName)) errors["last_name"] = "Ingresa tu(s) apellido(s)"
+  else if (!hasMinLength(lastName, 3)) errors["last_name"] = "Tu apellido debe contener mínimo 3 letras";
+  else if (!isNameValid(lastName)) errors["last_name"] = "Este campo no acepta caracteres numéricos ni especiales"
 
   if (isEmpty(email)) errors.email = "Ingresa tu correo institucional";
   else if (!isEmailValid(email.trim())) errors.email = "El correo institucional no es válido";
