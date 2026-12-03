@@ -68,11 +68,15 @@ try {
                             COUNT(groups.id) AS groups_count
                      FROM careers
                      LEFT JOIN groups ON groups.career_id = careers.id
-                     WHERE careers.name LIKE :search OR careers.abrev LIKE :search
+                     WHERE careers.name LIKE :name OR careers.abrev LIKE :abrev
                      GROUP BY careers.id, careers.name, careers.abrev
                      ORDER BY careers.id ASC'
                 );
-                $stmt->execute(['search' => "%$search%"]);
+                // Without emulated prepares a placeholder can't be used twice, so there are two
+                $stmt->execute([
+                    'name'  => "%$search%",
+                    'abrev' => "%$search%"
+                ]);
             } else {
                 $stmt = $pdo->query(
                     'SELECT careers.id,

@@ -1,4 +1,6 @@
 @host = http://localhost:8000
+# Contraseña del admin para probar los grupos: escríbela solo en tu copia y bórrala antes de hacer commit
+@adminPassword =
 
 ### Listar todas las tareas
 GET {{host}}/api/tasks.php;
@@ -179,3 +181,97 @@ DELETE {{host}}/api/subjects.php?id=999
 
 ### Eliminar una materia que tiene tareas (espera 409)
 DELETE {{host}}/api/subjects.php?id=1
+
+###############################################################
+# GRUPOS (requieren sesión de administrador)
+###############################################################
+
+### Iniciar sesión como administrador (REST Client guarda la cookie)
+POST {{host}}/api/login.php
+Content-Type: application/json
+
+{
+  "email": "admin@uabcs.mx",
+  "password": "{{adminPassword}}"
+}
+
+### Listar todos los grupos
+GET {{host}}/api/groups.php
+
+### Obtener un grupo por ID
+GET {{host}}/api/groups.php?id=1
+
+### Buscar grupos por carrera
+GET {{host}}/api/groups.php?search=IDS
+
+### Obtener un grupo que no existe (espera 404)
+GET {{host}}/api/groups.php?id=999
+
+### Crear un grupo válido (espera 201)
+POST {{host}}/api/groups.php
+Content-Type: application/json
+
+{
+  "career_id": 2,
+  "semester": 1
+}
+
+### Crear un grupo que ya existe (espera 409)
+POST {{host}}/api/groups.php
+Content-Type: application/json
+
+{
+  "career_id": 1,
+  "semester": 5
+}
+
+### Crear un grupo con una carrera que no existe (espera 422)
+POST {{host}}/api/groups.php
+Content-Type: application/json
+
+{
+  "career_id": 999,
+  "semester": 1
+}
+
+### Crear un grupo con semestre fuera de rango (espera 422)
+POST {{host}}/api/groups.php
+Content-Type: application/json
+
+{
+  "career_id": 2,
+  "semester": 10
+}
+
+### Actualizar el grupo creado (espera 200)
+PUT {{host}}/api/groups.php?id=6
+Content-Type: application/json
+
+{
+  "career_id": 2,
+  "semester": 3
+}
+
+### Actualizar con los mismos valores (espera 200, no 404)
+PUT {{host}}/api/groups.php?id=6
+Content-Type: application/json
+
+{
+  "career_id": 2,
+  "semester": 3
+}
+
+### Actualizar un grupo que no existe (espera 404)
+PUT {{host}}/api/groups.php?id=999
+Content-Type: application/json
+
+{
+  "career_id": 2,
+  "semester": 3
+}
+
+### Eliminar el grupo creado (espera 204)
+DELETE {{host}}/api/groups.php?id=6
+
+### Eliminar un grupo que no existe (espera 404)
+DELETE {{host}}/api/groups.php?id=999

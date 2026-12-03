@@ -103,3 +103,13 @@ export function validateCareer({ name, abrev }) {
 
   return errors;
 }
+
+// Same limits as api/groups.php
+export function validateGroup({ career_id, semester }) {
+  const errors = {};
+
+  if (!career_id || Number(career_id) <= 0) errors.career_id = "Elige una carrera";
+  if (!semester || Number(semester) < 1 || Number(semester) > 9) errors.semester = "Elige un semestre";
+
+  return errors;
+}
