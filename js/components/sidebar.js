@@ -255,12 +255,16 @@ class Sidebar extends HTMLElement {
       this.hideSearchResults();
       this.searchInput.value = "";
 
-      //abrir dialog editar de la tarea seleccionada
-      const taskDialog = document.querySelector("task-dialog");
-      if (taskDialog) {
-        const subjects = await getSubjects();
-        taskDialog.setSubjects(subjects);
-        taskDialog.openEdit(selectedTask);
+      //abrir detalles de la tarea seleccionada
+      const taskDetails = document.querySelector("task-details");
+      if (taskDetails) {
+        if (!this.subjects) {
+          this.subjects = await getSubjects();
+        }
+        const subject = this.subjects.find(
+          (s) => String(s.id) === String(selectedTask.subjectId)
+        );
+        taskDetails.open(selectedTask, subject);
       } else {
         window.location.href = `${base}pages/tasks.html?edit=${selectedTask.id}`;
       }
