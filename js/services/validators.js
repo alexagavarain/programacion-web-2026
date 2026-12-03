@@ -40,7 +40,7 @@ export function validateLogin({ email, password }) {
   const adminEmail = "admin@uabcs.mx";
 
   if (isEmpty(email)) errors.email = "Ingresa tu correo institucional";
-  else if (!isEmailValid(email) || email !== adminEmail) errors.email = "El correo institucional no es válido";
+  else if (!isEmailValid(email) && email !== adminEmail) errors.email = "El correo institucional no es válido";
 
   if (isEmpty(password)) errors.password = "Ingresa tu contraseña"
 
