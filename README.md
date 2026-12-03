@@ -8,7 +8,7 @@ Aplicación web para la gestión académica de tareas y materias universitarias,
 
 * **Gestión de tareas:** Creación, edición, eliminación, filtrado por materia y cambio de estado (`PENDIENTE` / `COMPLETADA`) con fechas relativas (Day.js) e indicador visual para entregas próximas o vencidas.
 * **Detalle de tarea:** Al pulsar una tarjeta se abre una vista de solo lectura con todos los datos de la tarea, desde la que se puede pasar a editarla.
-* **Buscador rápido:** Búsqueda instantánea con *debounce* desde la barra lateral para localizar y abrir tareas desde cualquier vista.
+* **Buscador rápido:** Búsqueda instantánea con *debounce* desde la barra lateral del alumno para localizar y abrir tareas desde cualquier vista.
 * **Vista de materias:** Visualización de asignaturas asociadas al grupo académico del estudiante, más sus materias personales, que puede crear, editar y eliminar.
 * **Panel de administrador:** CRUD de materias (con asignación a grupos), carreras y grupos, protegido por inicio de sesión con rol `ADMIN`.
 * **Autenticación y roles:** Registro e inicio de sesión basados en sesiones PHP (`USER` y `ADMIN`), validación de formularios en cliente/servidor y control de acceso por rol.
@@ -19,7 +19,7 @@ Aplicación web para la gestión académica de tareas y materias universitarias,
 
 ## Tecnologías utilizadas
 
-* **Frontend:** HTML5, CSS3 (metodología BEM + utilidades Tailwind CSS), JavaScript ES6+ modular, Web Components, Day.js (`es`, `relativeTime`, `calendar`).
+* **Frontend:** HTML5, CSS3 (metodología BEM + utilidades Tailwind CSS), JavaScript ES6+ modular, Web Components, Day.js (`es`, `relativeTime`, `calendar`) y SweetAlert2, ambos cargados desde CDN.
 * **Backend:** PHP 8+ (API REST con respuestas JSON y manejo de sesiones).
 * **Base de datos:** MySQL / MariaDB con PDO y consultas preparadas.
 * **Servidor local:** XAMPP (Apache) / Nginx + PHP FastCGI.
@@ -81,10 +81,9 @@ El uso del sitio y del panel de administrador se explica paso a paso en el [manu
 ## Instalación local (XAMPP)
 
 1. Clona el repositorio dentro de `C:\xampp\htdocs`.
-2. En la carpeta del proyecto ejecuta `npm install` para descargar SweetAlert2, que usan las alertas.
-3. Inicia **Apache** y **MySQL** desde el panel de XAMPP.
-4. En phpMyAdmin crea una base de datos llamada `unitasks` (cotejamiento `utf8mb4_general_ci`) e importa `database/unitasks.sql`. El script crea las tablas, los triggers que validan las fechas de entrega y datos de ejemplo: carreras, grupos, materias, alumnos y sus tareas.
-5. Copia `api/config.example.php` como `api/config.php` y llénalo con los datos de tu base de datos. Por ejemplo:
+2. Inicia **Apache** y **MySQL** desde el panel de XAMPP.
+3. En phpMyAdmin crea una base de datos llamada `unitasks` (cotejamiento `utf8mb4_general_ci`) e importa `database/unitasks.sql`. El script crea las tablas, los triggers que validan las fechas de entrega y datos de ejemplo: carreras, grupos, materias, alumnos y sus tareas.
+4. Copia `api/config.example.php` como `api/config.php` y llénalo con los datos de tu base de datos. Por ejemplo:
 
    ```php
    <?php
@@ -97,7 +96,7 @@ El uso del sitio y del panel de administrador se explica paso a paso en el [manu
    ```
 
    Este archivo no está en el repositorio (aparece en `.gitignore`) porque guarda la contraseña de la base de datos. Nunca lo subas a GitHub.
-6. Crea el administrador. Primero genera el hash de su contraseña:
+5. Crea el administrador. Primero genera el hash de su contraseña:
 
    ```text
    C:\xampp\php\php.exe -r "echo password_hash('TuContraseña', PASSWORD_DEFAULT);"
@@ -110,15 +109,15 @@ El uso del sitio y del panel de administrador se explica paso a paso en el [manu
    VALUES ('Administrador', 'admin@uabcs.mx', 'HASH_GENERADO', 'ADMIN');
    ```
 
-7. Abre `http://localhost/programacion-web-2026/` en el navegador. Los alumnos se registran desde la pestaña **Crear cuenta** con su correo `@alu.uabcs.mx`; para registrarse debe existir un grupo de su carrera y semestre.
+6. Abre `http://localhost/programacion-web-2026/` en el navegador. Los alumnos se registran desde la pestaña **Crear cuenta** con su correo `@alu.uabcs.mx`; para registrarse debe existir un grupo de su carrera y semestre.
 
 ### Cuentas de demostración
 
-Los alumnos de ejemplo del script usan la contraseña `Demo1234`. La cuenta con más datos es `dramirez_24@alu.uabcs.mx` (IDS · 5.º semestre). Estas cuentas son ficticias y no tienen permisos de administrador; la contraseña del administrador es la que elegiste en el paso 6 y no debe compartirse.
+Los alumnos de ejemplo del script usan la contraseña `Demo1234`. La cuenta con más datos es `dramirez_24@alu.uabcs.mx` (IDS · 5.º semestre). Estas cuentas son ficticias y no tienen permisos de administrador; la contraseña del administrador es la que elegiste en el paso 5 y no debe compartirse.
 
 ### Publicación en un servidor
 
-Los pasos son los mismos que en local: crear la base de datos en el panel del servidor e importar `database/unitasks.sql`, subir los archivos del proyecto (incluida la carpeta `node_modules/sweetalert2`), crear `api/config.php` con el host, usuario, contraseña y nombre de base de datos que da el servidor, y crear el administrador. El servidor debe usar **MariaDB** (en MySQL 8 la palabra `groups` es reservada) y permitir **triggers**.
+Los pasos son los mismos que en local: crear la base de datos en el panel del servidor e importar `database/unitasks.sql`, subir los archivos del proyecto, crear `api/config.php` con el host, usuario, contraseña y nombre de base de datos que da el servidor, y crear el administrador. El servidor debe usar **MariaDB** (en MySQL 8 la palabra `groups` es reservada) y permitir **triggers**.
 
 **Sitio publicado:** _pendiente_
 
@@ -136,7 +135,7 @@ Todas las respuestas son JSON. Las rutas marcadas con sesión responden `401` si
 | `api/session.php` | `GET` | Sesión |
 | `api/profile.php` | `PUT` | Sesión |
 | `api/tasks.php` | `GET` (`?id=`, `?search=`), `POST`, `PUT ?id=`, `DELETE ?id=` | Sesión; cada alumno solo ve sus tareas |
-| `api/subjects.php` | `GET` (`?search=`), `POST`, `PUT ?id=`, `DELETE ?id=` | Sesión; el alumno solo edita sus materias personales |
+| `api/subjects.php` | `GET` (`?id=`, `?search=`), `POST`, `PUT ?id=`, `DELETE ?id=` | Sesión; el alumno solo ve las materias de su grupo y las suyas, y solo edita sus materias personales |
 | `api/careers.php` | `GET` (`?id=`, `?search=`), `POST`, `PUT ?id=`, `DELETE ?id=` | `GET` público; escritura solo `ADMIN` |
 | `api/groups.php` | `GET` (`?id=`, `?search=`), `POST`, `PUT ?id=`, `DELETE ?id=` | `GET` público; escritura solo `ADMIN` |
 
