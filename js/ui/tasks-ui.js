@@ -97,7 +97,7 @@ export function createEmptyTasksMessage() {
   tasksPageContainer.innerHTML = ""
   emptyTasksContainers();
   const container = document.createElement("div");
-  container.classList.add("no-tasks-container");
+  container.classList.add("empty-container");
 
   const msg = document.createElement("p");
   msg.textContent = "No tienes tareas de esta materia.";

@@ -42,6 +42,7 @@
   /* BASE COLORS: DARK */
   --light-blue: #4D82F0;
   --light-blue-gray: #9db5e5;
+  --dark-blue: #1b3f86;
   --dark-navy: #1E1E2C;
   --dark-gray: #2A2A3C;
   --slate-gray: #3A3A50;
@@ -90,6 +91,7 @@
 .dark {
   /* JS toggles this class on body with classList.toggle("dark") */
   color-scheme: dark;
+  --dark-blue: #5e78ac;
   --color-background: var(--dark-navy);
   --color-background-secondary: var(--dark-gray);
   --color-text: var(--white);
@@ -419,7 +421,7 @@ ul {
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
   font-size: 0.75rem;
-  color: color-mix(in srgb, var(--primary-blue) 65%, black);
+  color: var(--dark-blue);
   background-color: color-mix(in srgb, var(--primary-blue) 12%, transparent);
 }
 
@@ -546,7 +548,7 @@ ul {
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
   font-size: 0.75rem;
-  color: color-mix(in srgb, var(--primary-blue) 65%, black);
+  color: var(--dark-blue);
   background-color: color-mix(in srgb, var(--primary-blue) 12%, transparent);
 }
 
@@ -1320,10 +1322,12 @@ ul {
   text-align: center;
 }
 
-.no-tasks-container {
+.empty-container {
+  text-align: center;
   width: 100%;
   height: 100%;
 }
+
 
 /* Task details */
 
