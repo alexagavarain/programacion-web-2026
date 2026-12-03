@@ -1,10 +1,16 @@
 const summaryElement = document.querySelector(".page__summary");
 const subjectsContainer = document.querySelector(".subjects__content");
 
-export function updateSubjectsSummary(totalSubjects, pendingTasks) {
+export function updateSubjectsSummary(totalSubjects, pendingTasks, isAdmin = false) {
   if (!summaryElement) return;
-  summaryElement.textContent = `${totalSubjects} ${totalSubjects === 1 ? "materia" : "materias"
-    } · ${pendingTasks} ${pendingTasks === 1 ? "tarea pendiente" : "tareas pendientes"}`;
+
+  if (isAdmin) {
+    summaryElement.textContent = `${totalSubjects} ${totalSubjects === 1 ? "materia" : "materias"
+      }`;
+  } else {
+    summaryElement.textContent = `${totalSubjects} ${totalSubjects === 1 ? "materia" : "materias"
+      } · ${pendingTasks} ${pendingTasks === 1 ? "tarea pendiente" : "tareas pendientes"}`;
+  }
 }
 
 // Students type subject names now, so all text goes in with textContent, not innerHTML

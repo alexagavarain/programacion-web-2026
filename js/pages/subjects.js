@@ -20,7 +20,7 @@ let isAdmin = false;
 
 function renderSubjects() {
   const totalPending = userTasks.filter((t) => t.status === "PENDIENTE").length;
-  updateSubjectsSummary(userSubjects.length, totalPending);
+  updateSubjectsSummary(userSubjects.length, totalPending, isAdmin);
 
   if (!userSubjects.length) {
     createEmptySubjectsMessage();
