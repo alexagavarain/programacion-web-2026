@@ -201,8 +201,8 @@ export async function logout() {
 
 export async function getSession() {
   const response = await fetch(SESSION_URL);
-  const user = await response.json();
-  return user;
+  if (!response.ok) throw new Error(response.status); // an expired session answers 401
+  return await response.json();
 }
 
 // CARRERAS -------------------------------------------------------------------------
