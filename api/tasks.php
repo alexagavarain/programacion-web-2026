@@ -5,6 +5,21 @@ require_once __DIR__ . '/db.php';
 
 $user = loginAccess();
 $userId = $user['id'];
+$groupId = isset($user['group_id']) ? (int) $user['group_id'] : -1;
+
+// A student can only use the subjects of their group or their personal ones
+function canUseSubject(PDO $pdo, int $subjectId, int $userId, int $groupId): bool
+{
+    $stmt = $pdo->prepare('SELECT id FROM group_subjects WHERE subject_id = :subject_id AND group_id = :group_id');
+    $stmt->execute(['subject_id' => $subjectId, 'group_id' => $groupId]);
+    if ($stmt->fetch()) {
+        return true;
+    }
+
+    $stmt = $pdo->prepare('SELECT id FROM user_subjects WHERE subject_id = :subject_id AND user_id = :user_id');
+    $stmt->execute(['subject_id' => $subjectId, 'user_id' => $userId]);
+    return (bool) $stmt->fetch();
+}
 
 function validateTask(array $input): array {
     $title = trim($input['title'] ?? '');
@@ -89,6 +104,10 @@ try {
         case 'POST':
             [$title, $description, $subjectId, $dueDate, $dueTime, $status] = validateTask(readJson());
 
+            if (!canUseSubject($pdo, $subjectId, $userId, $groupId)) {
+                response(['error' => 'Elige una de tus materias'], 422);
+            }
+
             $stmt = $pdo->prepare(
                 'INSERT INTO tasks (user_id, title, description, subject_id, due_date, due_time, status)
                  VALUES (:userId, :title, :description, :subjectId, :dueDate, :dueTime, :status)'
@@ -122,14 +141,20 @@ try {
 
             [$title, $description, $subjectId, $dueDate, $dueTime, $status] = validateTask(readJson());
 
-            $exists = $pdo->prepare('SELECT id FROM tasks WHERE id = :id AND user_id = :userId');
+            $exists = $pdo->prepare('SELECT id, subject_id FROM tasks WHERE id = :id AND user_id = :userId');
             $exists->execute([
                 'id'     => $id,
                 'userId' => $userId
             ]);
+            $task = $exists->fetch();
 
-            if (!$exists->fetch()) {
+            if (!$task) {
                 response(['error' => 'No se encontró la tarea'], 404);
+            }
+
+            // Keeping the current subject is allowed, even if the student changed group
+            if ($subjectId !== (int) $task['subject_id'] && !canUseSubject($pdo, $subjectId, $userId, $groupId)) {
+                response(['error' => 'Elige una de tus materias'], 422);
             }
 
             $stmt = $pdo->prepare(

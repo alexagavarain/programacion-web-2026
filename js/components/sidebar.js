@@ -337,17 +337,20 @@ class Sidebar extends HTMLElement {
       }
 
       this.currentMatches = matches;
-      this.resultsList.innerHTML = matches
-        .map(
-          (task) => `
-            <li>
-              <button type="button" class="sidebar-search__item" data-id="${task.id}" title="${task.title}">
-                ${task.title}
-              </button>
-            </li>
-          `
-        )
-        .join("");
+      // Titles are typed by users, so they go in with textContent, not innerHTML
+      this.resultsList.replaceChildren(
+        ...matches.map((task) => {
+          const item = document.createElement("li");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "sidebar-search__item";
+          button.dataset.id = task.id;
+          button.title = task.title;
+          button.textContent = task.title;
+          item.append(button);
+          return item;
+        })
+      );
 
       this.resultsList.hidden = false;
     } catch (error) {
