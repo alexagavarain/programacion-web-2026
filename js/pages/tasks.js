@@ -1,7 +1,7 @@
 import "../components/sidebar.js";
 import "../components/task-dialog.js";
 import { requireAuth } from "../services/auth-guard.js";
-import { getTasks, searchTask, getSubjects, updateTask } from "../services/api.js";
+import { getTasks, getSubjects, updateTask } from "../services/api.js";
 import {
   updateTasksCount,
   createTaskCards,

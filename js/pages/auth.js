@@ -9,7 +9,7 @@ import {
 } from "../ui/form-ui.js";
 import { loader } from "../ui/global-ui.js"
 import { login, register, getCareers } from "../services/api.js";
-import { getSession } from "../services/api.js";
+import { save, read, STORAGE_KEYS } from "../services/storage.js";
 
 const openLoginBtn = document.getElementById("open-login-btn");
 const openRegisterBtn = document.getElementById("open-register-btn");
@@ -124,6 +124,7 @@ async function access(action, validator, form) {
 
   try {
     user = await action(formData);
+    save(STORAGE_KEYS.user, user);
     form.reset();
     window.location.href = "pages/tasks.html";
   } catch (error) {
@@ -141,7 +142,7 @@ async function access(action, validator, form) {
   }
 }
 
-const existingUser = await getSession();
+const existingUser = read(STORAGE_KEYS.user);
 if (existingUser?.id) {
   window.location.replace("pages/tasks.html");
 } else {
