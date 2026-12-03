@@ -89,7 +89,7 @@ Los botones con el nombre de cada materia, arriba de la lista, muestran solo las
 
 ### 2.6 Buscar una tarea
 
-Escribe en **Buscar tarea...** de la barra lateral. Los resultados aparecen mientras escribes. En **Tareas**, al pulsar un resultado se abren sus detalles; desde otra sección, te lleva a **Tareas** con la tarea abierta para editarla.
+Escribe en **Buscar tarea...** de la barra lateral. Los resultados aparecen mientras escribes. En **Tareas**, al pulsar un resultado se abren sus detalles; desde otra sección, te lleva a **Tareas** con la tarea abierta para editarla. En el celular, la barra lateral se cierra al abrir un resultado.
 
 ![Búsqueda](img/08-busqueda.png)
 
@@ -133,7 +133,7 @@ El sitio se adapta a pantallas pequeñas. En el celular la barra lateral se abre
 
 ## 3. Panel de administrador
 
-Al entrar con la cuenta de administrador llegas a **Materias**, y la barra lateral muestra **Materias**, **Carreras**, **Grupos**, **Perfil** y **Configuración**. Todas las secciones de gestión funcionan igual: un botón para crear, y en cada tarjeta un lápiz para editar y un bote de basura para eliminar.
+Al entrar con la cuenta de administrador llegas a **Materias**, y la barra lateral muestra **Materias**, **Carreras**, **Grupos**, **Perfil** y **Configuración**. El administrador no tiene tareas, así que su barra lateral no incluye el buscador. Todas las secciones de gestión funcionan igual: un botón para crear, y en cada tarjeta un lápiz para editar y un bote de basura para eliminar.
 
 ### 3.1 Materias
 
