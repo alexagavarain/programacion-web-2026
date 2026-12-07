@@ -11,22 +11,10 @@ $email    = trim($d['email'] ?? '');
 $password = $d['password'] ?? '';
 
 try {
-    $stmt = connect()->prepare(
-    'SELECT users.id AS id,
-            users.name AS name,
-            users.last_name AS last_name,
-            users.email AS email,
-            users.password AS password,
-            users.group_id AS group_id,
-            users.role as role,
-            groups.career_id AS career_id,
-            careers.name AS career,
-            groups.semester AS semester
-     FROM users
-     LEFT JOIN groups ON groups.id = users.group_id
-     LEFT JOIN careers ON groups.career_id = careers.id
-     WHERE users.email = :email'
-    );
+    $pdo = connect();
+
+    // Only the id and the hash are needed to check the password
+    $stmt = $pdo->prepare('SELECT id, password FROM users WHERE email = :email');
     $stmt->execute(['email' => $email]);
     $user = $stmt->fetch();
 
@@ -34,7 +22,11 @@ try {
         response(['error' => 'Correo o contraseña incorrectos'], 401);
     }
 
-    response(openSession($user));
+    // The session data comes from the view, without the password
+    $stmt = $pdo->prepare('SELECT * FROM v_user_profile WHERE id = :id');
+    $stmt->execute(['id' => $user['id']]);
+
+    response(openSession($stmt->fetch()));
 } catch (PDOException $e) {
     error_log($e->getMessage());
     response(['error' => 'No se pudo iniciar sesión'], 500);

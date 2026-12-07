@@ -26,90 +26,66 @@ if ($role === 'ADMIN') {
 
 // VALIDACIONES
 if (
-    mb_strlen($name) < 3 ||
-    mb_strlen($lastName) < 3 ||
-    !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-    strlen($password) < 8 ||
+    mb_strlen($name) < 3 || mb_strlen($name) > 50 ||
+    mb_strlen($lastName) < 3 || mb_strlen($lastName) > 100 ||
     $career === '' || $semester <= 0
 ) {
     response(['error' => 'Datos inválidos'], 422);
 }
 
-$pdo = null;
+// Same rule as the CHECK chk_email_uabcs of the users table
+if (strlen($email) > 50 || !preg_match('/^[a-zA-Z0-9._%+-]+@(alu\.)?uabcs\.mx$/', $email)) {
+    response(['error' => 'Usa tu correo institucional @alu.uabcs.mx'], 422);
+}
+
+// bcrypt only uses the first 72 bytes of the password
+if (strlen($password) < 8 || strlen($password) > 72) {
+    response(['error' => 'La contraseña debe tener entre 8 y 72 caracteres'], 422);
+}
 
 try {
     $pdo = connect();
-    $pdo->beginTransaction();
 
-    // OBTENER ID DE GRUPO
-    $stmtGroup = $pdo->prepare(
-        'SELECT groups.id, careers.name AS career
-         FROM groups
-         JOIN careers ON groups.career_id = careers.id
-         WHERE groups.career_id = :career_id
-           AND groups.semester = :semester
-         LIMIT 1'
+    // CREATE USER: sp_register finds the group and saves the user in one transaction
+    $stmt = $pdo->prepare(
+        'CALL sp_register(:name, :last_name, :email, :hash, :career, :semester, :role, @id)'
     );
-    $stmtGroup->execute([
-        'career_id' => $career,
-        'semester'  => $semester
-    ]);
-    $foundGroup = $stmtGroup->fetch();
-
-    if (!$foundGroup) {
-        $pdo->rollBack();
-        response(['error' => 'El grupo seleccionado no existe'], 404);
-    }
-
-    $groupId    = (int) $foundGroup['id'];
-    $careerName = $foundGroup['career'];
-
-    // INSERTAR USUARIO
-    $stmtUser = $pdo->prepare(
-        'INSERT INTO users (name, last_name, email, password, role, group_id) 
-         VALUES (:name, :last_name, :email, :hash, :role, :group_id)'
-    );
-    $stmtUser->execute([
+    $stmt->execute([
         'name'      => $name,
         'last_name' => $lastName,
         'email'     => $email,
         'hash'      => password_hash($password, PASSWORD_DEFAULT),
-        'role'      => $role,
-        'group_id'  => $groupId
+        'career'    => (int) $career,
+        'semester'  => $semester,
+        'role'      => $role
     ]);
+    $stmt->closeCursor(); // frees the connection before the next query
 
-    $userId = (int) $pdo->lastInsertId();
+    // The OUT parameter @id has the id of the new user
+    $userId = (int) $pdo->query('SELECT @id AS id')->fetch()['id'];
 
-    // PREPARAR SESIÓN
-    $sessionData = openSession([
-        'id'        => $userId,
-        'name'      => $name,
-        'last_name' => $lastName,
-        'email'     => $email,
-        'role'      => $role,
-        'group_id'  => $groupId,
-        'career_id' => (int) $career,
-        'career'    => $careerName,
-        'semester'  => $semester
-    ]);
+    // PREPARE SESSION
+    $stmt = $pdo->prepare('SELECT * FROM v_user_profile WHERE id = :id');
+    $stmt->execute(['id' => $userId]);
 
-    // CONFIRMAR TRANSACCIÓN
-    $pdo->commit();
-
-    response($sessionData, 201);
+    response(openSession($stmt->fetch()), 201);
 
 } catch (PDOException $e) {
-    if ($pdo instanceof PDO && $pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-    if ($e->getCode() === '23000') {
+    $code = $e->errorInfo[1] ?? null;
+
+    if ($code === 1062) { // duplicate key: the email already exists
         response(['error' => 'Ese correo ya está registrado'], 409);
     }
+    if ($code === 4025 || $code === 3819 || $code === 1406) { // CHECK failed (MariaDB 4025, MySQL 3819) or data too long
+        response(['error' => 'Datos inválidos'], 422);
+    }
+    if ($e->getCode() === '45000') { // SIGNAL of sp_register
+        response(['error' => 'El grupo seleccionado no existe'], 404);
+    }
+    error_log($e->getMessage());
     response(['error' => 'No pudimos crear tu cuenta. Intenta de nuevo en unos minutos.'], 500);
 
 } catch (Throwable $e) {
-    if ($pdo instanceof PDO && $pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
+    error_log($e->getMessage());
     response(['error' => 'Error interno al procesar el registro.'], 500);
 }

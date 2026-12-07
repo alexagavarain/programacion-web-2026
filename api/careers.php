@@ -39,9 +39,9 @@ try {
                     'SELECT careers.id,
                             careers.name,
                             careers.abrev,
-                            COUNT(groups.id) AS groups_count
+                            COUNT(`groups`.id) AS groups_count
                      FROM careers
-                     LEFT JOIN groups ON groups.career_id = careers.id
+                     LEFT JOIN `groups` ON `groups`.career_id = careers.id
                      WHERE careers.id = :id
                      GROUP BY careers.id, careers.name, careers.abrev'
                 );
@@ -65,9 +65,9 @@ try {
                     'SELECT careers.id,
                             careers.name,
                             careers.abrev,
-                            COUNT(groups.id) AS groups_count
+                            COUNT(`groups`.id) AS groups_count
                      FROM careers
-                     LEFT JOIN groups ON groups.career_id = careers.id
+                     LEFT JOIN `groups` ON `groups`.career_id = careers.id
                      WHERE careers.name LIKE :name OR careers.abrev LIKE :abrev
                      GROUP BY careers.id, careers.name, careers.abrev
                      ORDER BY careers.id ASC'
@@ -82,9 +82,9 @@ try {
                     'SELECT careers.id,
                             careers.name,
                             careers.abrev,
-                            COUNT(groups.id) AS groups_count
+                            COUNT(`groups`.id) AS groups_count
                      FROM careers
-                     LEFT JOIN groups ON groups.career_id = careers.id
+                     LEFT JOIN `groups` ON `groups`.career_id = careers.id
                      GROUP BY careers.id, careers.name, careers.abrev
                      ORDER BY careers.id ASC'
                 );
@@ -142,7 +142,7 @@ try {
                 'abrev' => $abrev
             ]);
 
-            $countStmt = $pdo->prepare('SELECT COUNT(*) FROM groups WHERE career_id = :id');
+            $countStmt = $pdo->prepare('SELECT COUNT(*) FROM `groups` WHERE career_id = :id');
             $countStmt->execute(['id' => $id]);
             $groupsCount = (int) $countStmt->fetchColumn();
 

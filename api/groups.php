@@ -23,14 +23,14 @@ function validateGroup(array $input): array
 function findGroup(PDO $pdo, int $id)
 {
     $stmt = $pdo->prepare(
-        'SELECT groups.id,
-                groups.career_id,
-                groups.semester,
+        'SELECT `groups`.id,
+                `groups`.career_id,
+                `groups`.semester,
                 careers.name AS career,
                 careers.abrev AS career_abrev
-         FROM groups
-         JOIN careers ON careers.id = groups.career_id
-         WHERE groups.id = :id'
+         FROM `groups`
+         JOIN careers ON careers.id = `groups`.career_id
+         WHERE `groups`.id = :id'
     );
     $stmt->execute(['id' => $id]);
     return $stmt->fetch();
@@ -40,7 +40,7 @@ function findGroup(PDO $pdo, int $id)
 function checkDuplicateGroup(PDO $pdo, int $careerId, int $semester, ?int $id = null): void
 {
     $stmt = $pdo->prepare(
-        'SELECT id FROM groups
+        'SELECT id FROM `groups`
          WHERE career_id = :career_id AND semester = :semester'
     );
     $stmt->execute(['career_id' => $careerId, 'semester' => $semester]);
@@ -75,15 +75,15 @@ try {
 
             if ($search !== '') {
                 $stmt = $pdo->prepare(
-                    'SELECT groups.id,
-                            groups.career_id,
-                            groups.semester,
+                    'SELECT `groups`.id,
+                            `groups`.career_id,
+                            `groups`.semester,
                             careers.name AS career,
                             careers.abrev AS career_abrev
-                     FROM groups
-                     JOIN careers ON careers.id = groups.career_id
+                     FROM `groups`
+                     JOIN careers ON careers.id = `groups`.career_id
                      WHERE careers.name LIKE :name OR careers.abrev LIKE :abrev
-                     ORDER BY careers.name ASC, groups.semester ASC'
+                     ORDER BY careers.name ASC, `groups`.semester ASC'
                 );
                 // Without emulated prepares a placeholder can't be used twice, so there are two
                 $stmt->execute([
@@ -92,14 +92,14 @@ try {
                 ]);
             } else {
                 $stmt = $pdo->query(
-                    'SELECT groups.id,
-                            groups.career_id,
-                            groups.semester,
+                    'SELECT `groups`.id,
+                            `groups`.career_id,
+                            `groups`.semester,
                             careers.name AS career,
                             careers.abrev AS career_abrev
-                     FROM groups
-                     JOIN careers ON careers.id = groups.career_id
-                     ORDER BY careers.name ASC, groups.semester ASC'
+                     FROM `groups`
+                     JOIN careers ON careers.id = `groups`.career_id
+                     ORDER BY careers.name ASC, `groups`.semester ASC'
                 );
             }
 
@@ -111,7 +111,7 @@ try {
             checkDuplicateGroup($pdo, $careerId, $semester);
 
             $stmt = $pdo->prepare(
-                'INSERT INTO groups (career_id, semester)
+                'INSERT INTO `groups` (career_id, semester)
                  VALUES (:career_id, :semester)'
             );
             $stmt->execute([
@@ -137,7 +137,7 @@ try {
             checkDuplicateGroup($pdo, $careerId, $semester, $id);
 
             $stmt = $pdo->prepare(
-                'UPDATE groups
+                'UPDATE `groups`
                  SET career_id = :career_id, semester = :semester
                  WHERE id = :id'
             );
@@ -157,7 +157,7 @@ try {
 
             // Its students keep their account without a group (SET NULL) and its subject links are removed (CASCADE)
             $stmt = $pdo->prepare(
-                'DELETE FROM groups
+                'DELETE FROM `groups`
                  WHERE id = :id'
             );
             $stmt->execute(['id' => $id]);

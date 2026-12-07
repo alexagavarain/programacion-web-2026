@@ -70,8 +70,8 @@ try {
         case 'GET':
             if ($id !== null) {
                 $stmt = $pdo->prepare(
-                    'SELECT id, user_id AS userId, title, description, subject_id AS subjectId, due_date AS dueDate, due_time AS dueTime, status
-                     FROM tasks
+                    'SELECT id, user_id AS userId, title, description, subjectId, dueDate, dueTime, status
+                     FROM v_user_tasks
                      WHERE id = :id AND user_id = :userId'
                 );
 
@@ -92,10 +92,10 @@ try {
             $likeParam = '%' . $escapedSearch . '%';
 
             $stmt = $pdo->prepare(
-                'SELECT id, user_id AS userId, title, description, subject_id AS subjectId, due_date AS dueDate, due_time AS dueTime, status
-                 FROM tasks
+                'SELECT id, user_id AS userId, title, description, subjectId, dueDate, dueTime, status
+                 FROM v_user_tasks
                  WHERE user_id = :userId AND title LIKE :search
-                 ORDER BY due_date DESC, due_time DESC, id DESC'
+                 ORDER BY dueDate DESC, dueTime DESC, id DESC'
             );
             $stmt->execute([
                 'userId' => $userId,
@@ -195,21 +195,18 @@ try {
                 response(['error' => 'Ingrese un id'], 400);
             }
 
+            // sp_delete_task copies the task to deleted_tasks and deletes it in one transaction
             try {
-                $stmt = $pdo->prepare('DELETE FROM tasks WHERE id = :id AND user_id = :userId');
+                $stmt = $pdo->prepare('CALL sp_delete_task(:id, :userId)');
                 $stmt->execute([
                     'id'     => $id,
                     'userId' => $userId
                 ]);
             } catch (PDOException $e) {
-                if ($e->getCode() === '23000') {
-                    response(['error' => 'La tarea no se puede eliminar'], 409);
+                if ($e->getCode() === '45000') { // SIGNAL: the task does not exist or belongs to another user
+                    response(['error' => 'No se encontró la tarea'], 404);
                 }
                 throw $e;
-            }
-
-            if ($stmt->rowCount() === 0) {
-                response(['error' => 'No se encontró la tarea'], 404);
             }
 
             http_response_code(204);

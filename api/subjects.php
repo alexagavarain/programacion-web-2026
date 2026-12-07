@@ -91,11 +91,11 @@ function saveSubjectGroups(PDO $pdo, int $subjectId, array $groupIds): void
 function subjectGroups(PDO $pdo): array
 {
     $stmt = $pdo->query(
-        'SELECT group_subjects.subject_id, groups.id, groups.semester, careers.abrev
+        'SELECT group_subjects.subject_id, `groups`.id, `groups`.semester, careers.abrev
          FROM group_subjects
-         JOIN groups ON groups.id = group_subjects.group_id
-         JOIN careers ON careers.id = groups.career_id
-         ORDER BY careers.abrev, groups.semester'
+         JOIN `groups` ON `groups`.id = group_subjects.group_id
+         JOIN careers ON careers.id = `groups`.career_id
+         ORDER BY careers.abrev, `groups`.semester'
     );
 
     $bySubject = [];
@@ -180,15 +180,14 @@ try {
 
             // STUDENT: first the subjects of their group, then their personal subjects
             $stmt = $pdo->prepare(
-                'SELECT subjects.id, subjects.name, subjects.color, subjects.professor, subjects.credits, subjects.abrev
-                 FROM subjects
-                 JOIN group_subjects ON group_subjects.subject_id = subjects.id
-                 WHERE subjects.name LIKE :search AND group_subjects.group_id = :group_id
-                 ORDER BY subjects.id'
+                'SELECT id, name, color, professor, credits, abrev
+                 FROM v_user_group_subjects
+                 WHERE user_id = :user_id AND name LIKE :search
+                 ORDER BY id'
             );
             $stmt->execute([
-                'search'   => $searchPattern,
-                'group_id' => $groupId
+                'search'  => $searchPattern,
+                'user_id' => $userId
             ]);
             $subjects = [];
             foreach ($stmt->fetchAll() as $subject) {
@@ -197,11 +196,10 @@ try {
             }
 
             $stmt = $pdo->prepare(
-                'SELECT subjects.id, subjects.name, subjects.color, subjects.professor, subjects.credits, subjects.abrev
-                 FROM subjects
-                 JOIN user_subjects ON user_subjects.subject_id = subjects.id
-                 WHERE subjects.name LIKE :search AND user_subjects.user_id = :user_id
-                 ORDER BY subjects.id'
+                'SELECT id, name, color, professor, credits, abrev
+                 FROM v_user_subjects
+                 WHERE user_id = :user_id AND name LIKE :search
+                 ORDER BY id'
             );
             $stmt->execute([
                 'search'  => $searchPattern,
