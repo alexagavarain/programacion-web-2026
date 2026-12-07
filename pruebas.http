@@ -72,10 +72,10 @@ Content-Type: application/json
 # TAREAS: ELIMINAR (DELETE)
 ###############################################################
 
-### Eliminar una tarea existente (espera 204 o 200)
+### Eliminar una tarea existente con sp_delete_task (espera 204; la tarea pasa a deleted_tasks)
 DELETE {{host}}/api/tasks.php?id=3
 
-### Eliminar una tarea que no existe (espera 404)
+### Eliminar una tarea que no existe (espera 404 por el SIGNAL de sp_delete_task)
 DELETE {{host}}/api/tasks.php?id=999
 
 ###############################################################
@@ -275,3 +275,46 @@ DELETE {{host}}/api/groups.php?id=6
 
 ### Eliminar un grupo que no existe (espera 404)
 DELETE {{host}}/api/groups.php?id=999
+
+###############################################################
+# REGISTRO (sp_register)
+###############################################################
+
+### Registrar con un correo que ya existe (espera 409)
+POST {{host}}/api/register.php
+Content-Type: application/json
+
+{
+  "name": "Diego",
+  "last-name": "Ramírez Soto",
+  "email": "dramirez_24@alu.uabcs.mx",
+  "password": "Prueba1234",
+  "career": 1,
+  "semester": 5
+}
+
+### Registrar con un correo que no es de la UABCS (espera 422)
+POST {{host}}/api/register.php
+Content-Type: application/json
+
+{
+  "name": "Ana",
+  "last-name": "López Pérez",
+  "email": "ana.lopez@gmail.com",
+  "password": "Prueba1234",
+  "career": 1,
+  "semester": 5
+}
+
+### Registrar en un grupo que no existe (espera 404 por el SIGNAL de sp_register)
+POST {{host}}/api/register.php
+Content-Type: application/json
+
+{
+  "name": "Ana",
+  "last-name": "López Pérez",
+  "email": "alopez_24@alu.uabcs.mx",
+  "password": "Prueba1234",
+  "career": 2,
+  "semester": 9
+}
